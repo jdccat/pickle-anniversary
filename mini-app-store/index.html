@@ -880,8 +880,14 @@ const MSG_TEMPLATES = {
   }
 };
 
-function wrapPreview(e, text, backFn) {
-  let tab = "box";
+function autoWrapTab(pick, text) {
+  const t = String(text || "");
+  if (pick === "message" || pick === "call") return "card";
+  if (pick === "meal" || pick === "visit" || /식사|뷔페|오마카세|파인다이닝|레스토랑|애프터눈티|저녁|런치|한정식|맛집|카페|비스트로|호텔|스파|여행|클래스|공연|전시/.test(t)) return "invite";
+  return "box";
+}
+function wrapPreview(e, text, backFn, pick = "gift") {
+  let tab = autoWrapTab(pick, text);
   const draw = () => {
     const cleanText = (text || "").trim() || "여기에 적은 마음과 선물이 예쁘게 담겨요.";
     const dStr = e.days === 0 ? "오늘" : `${e.days}일 뒤`;
@@ -910,7 +916,8 @@ function wrapPreview(e, text, backFn) {
         h("p", { className:"wrap-body", style:"margin-top:8px" }, cleanText),
         h("p", { className:"wrap-meta", style:"margin-top:10px" }, `기념일 알라미가 함께 챙겨요`));
     }
-    page("done", 1, 1, backFn, "이렇게 포장해서 전하면 어때요?",
+    const autoLabel = tab === "invite" ? "초대장" : tab === "card" ? "카드" : "선물상자";
+    page("done", 1, 1, backFn, `품목에 맞춰 ${autoLabel}로 자동 포장했어요`,
       h("div", { className:"wrap-tabs" },
         tabBtn("box", "선물상자"),
         tabBtn("invite", "초대장"),
@@ -953,11 +960,11 @@ function plan(e, chosen) {
         }, line)));
     };
     drawMsgs();
-    const wrapBtn = calm ? null : btn("idea", () => wrapPreview(e, box.value, () => second(pick, box.value, dodge)), "선물상자, 초대장, 카드로 포장해 보기");
+    const wrapBtn = calm ? null : btn("idea", () => wrapPreview(e, box.value, () => second(pick, box.value, dodge), pick), "포장해서 공유 준비하기");
     const extraBtn = !calm && pick === "gift" ? btn("link", openGiftFinder, "다른 선물 추천받기") : null;
     page(calm ? "calm" : dodge ? "doubt" : "hello", 2, 2, first, dodge ? "제가 대신 고를 순 없죠! 제일 가벼운 ‘연락 한 줄’로 열어 뒀어요. 아래 탭에서 골라도 좋아요." : calm ? "어떻게 보낼지 적어 주세요." : HINT[pick][0],
       box,
-      calm ? null : h("div", {}, tabsEl, chipsEl),
+      (!calm && (pick === "message" || pick === "call")) ? h("div", {}, tabsEl, chipsEl) : null,
       wrapBtn,
       extraBtn,
       foot(ok));
