@@ -194,6 +194,21 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 #flow.flow-devil h2, #flow.flow-devil .who { color: #2a1019; }
 @keyframes devilPop { 0% { transform: scale(.72) rotate(-8deg); } 60% { transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0deg); } }
 
+
+/* 자연스러운 외부 연동 앱 로고 배지 */
+.brand-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px; }
+.brand-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 9px 4px 5px; border-radius:999px; background:var(--paper); border:1px solid var(--line); color:var(--text); font-size:12px; font-weight:700; text-decoration:none; line-height:1; }
+.brand-dot { width:18px; height:18px; border-radius:6px; display:grid; place-items:center; color:#fff; font-size:11px; font-weight:900; flex:none; letter-spacing:-.02em; }
+.brand-dot.naver { background:#03C75A; }
+.brand-dot.coupang { background:#E61E2B; }
+.brand-dot.catch { background:#FF4F17; }
+.brand-dot.tabling { background:#111827; }
+.brand-dot.sms { background:#22C55E; }
+.brand-dot svg { width:11px; height:11px; }
+.gift-wrap { display:grid; gap:6px; margin-bottom:10px; }
+.gift-wrap .gift-card { margin-bottom:0; }
+.gift-wrap .brand-row { padding:0 4px; margin-top:0; }
+
 </style>
 </head>
 <body>
@@ -682,6 +697,30 @@ const GIFT_META = {
   mood: { bg:"#f6dff5", color:"#7e2d7b", path:"M12 21s-7-4.5-9-9.2C1.6 8.3 3.7 5 7 5c1.9 0 3.5 1 5 2.7C13.5 6 15.1 5 17 5c3.3 0 5.4 3.3 4 6.8C19 16.5 12 21 12 21Z" },
   exp:  { bg:"#d9f5e6", color:"#1a6b48", path:"M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Z" }
 };
+const BRAND_INFO = {
+  naver:   { cls:"naver",   mark:"N",  name:"네이버스토어", anchor:"p-naver" },
+  coupang: { cls:"coupang", mark:"C",  name:"쿠팡",         anchor:"p-coupang" },
+  catch:   { cls:"catch",   mark:"캐", name:"캐치테이블",   anchor:"p-catchtable" },
+  tabling: { cls:"tabling", mark:"T",  name:"테이블링",     anchor:"p-tabling" },
+  sms:     { cls:"sms",     mark:"",   name:"문자메시지",   anchor:"p-sms" }
+};
+function brandPill(key, showName = true) {
+  const b = BRAND_INFO[key];
+  if (!b) return null;
+  const el = document.getElementById(b.anchor);
+  const href = el ? el.getAttribute("href") : "";
+  const dot = b.mark
+    ? h("span", { className:"brand-dot " + b.cls }, b.mark)
+    : h("span", { className:"brand-dot " + b.cls }, svg(`<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z" fill="#fff"/>`, "0 0 24 24"));
+  return h("a", { className:"brand-pill", href }, dot, showName ? b.name : null);
+}
+function appsForGift(vibeKey, name, desc) {
+  const txt = `${name || ""} ${desc || ""}`;
+  if (vibeKey === "exp" || /식사|뷔페|오마카세|파인다이닝|레스토랑|애프터눈티|저녁|런치|한정식|맛집|카페|비스트로/.test(txt)) {
+    return ["catch", "tabling"];
+  }
+  return ["naver", "coupang"];
+}
 function promptBtn(cls, anchorId, label, extraStyle = "") {
   const el = document.getElementById(anchorId);
   const href = el ? el.getAttribute("href") : "";
@@ -695,7 +734,10 @@ function giftCardEl(vibeKey, name, price, desc, fn) {
     h("b", {}, name),
     h("span", { className:"g-price" }, price),
     h("small", {}, desc));
-  return btn("gift-card with-thumb", fn, thumb, info);
+  const card = btn("gift-card with-thumb", fn, thumb, info);
+  const apps = appsForGift(vibeKey, name, desc);
+  const row = h("div", { className:"brand-row" }, apps.map(k => brandPill(k, true)));
+  return h("div", { className:"gift-wrap" }, card, row);
 }
 function flattenAllGifts() {
   const out = [];
@@ -735,10 +777,7 @@ function giftWizard(e, backFn, onPick) {
     page("wake", 1, 1, autoWho ? sBudget : sWho, "어떤 선물을 찾고 계세요?",
       qInput,
       resBox,
-      h("p", { className:"app-group-label" }, "피클에 연결된 쇼핑 앱으로 찾기"),
-      h("div", { className:"app-links" },
-        promptBtn("app-chip primary", "p-naver", "네이버스토어에서 찾기"),
-        promptBtn("app-chip primary", "p-coupang", "쿠팡에서 찾기")));
+      h("div", { className:"brand-row", style:"justify-content:center;margin-top:8px" }, brandPill("naver"), brandPill("coupang")));
   };
   const sBudget = () => page("ready", 2, 4, autoWho ? backFn : sWho,
     g.who && REL_LABEL[g.who] ? `${REL_LABEL[g.who]} 맞춤 선물, 예산은 어느 정도예요?` : "예산은 어느 정도가 편하세요?",
@@ -756,10 +795,7 @@ function giftWizard(e, backFn, onPick) {
       h("p", { className:"gift-meta" }, `${wl}, ${bl}, ${vl} (하나 고르면 계획에 바로 담겨요)`),
       items.map(([name, price, desc]) =>
         giftCardEl(g.vibe, name, price, desc, () => onPick(`${name} (${price})`))),
-      h("p", { className:"app-group-label" }, "실제 상품 사진과 구매 보조 연결"),
-      h("div", { className:"app-links" },
-        promptBtn("app-chip primary", "p-naver", "네이버스토어 연결"),
-        promptBtn("app-chip primary", "p-coupang", "쿠팡 연결")),
+
       h("div", { className:"gift-actions" },
         btn("", sSearch, "선물 검색"),
         btn("", sVibe, "느낌 바꾸기"),
