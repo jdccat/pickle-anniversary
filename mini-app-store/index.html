@@ -218,6 +218,59 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 .msg-chip { text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--paper); color:var(--text); font-size:14px; line-height:1.4; cursor:pointer; }
 .msg-chip:active { transform:scale(.99); }
 
+
+/* 다양한 창의적 알림 채널 & 스타일 */
+.alarm-summary { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:8px auto 0; max-width:340px; cursor:pointer; background:none; border:0; padding:4px 6px; border-radius:999px; }
+.alarm-summary:active { transform:scale(.97); }
+.al-badge { display:inline-flex; align-items:center; gap:3px; padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:700; background:rgba(255,255,255,.72); color:#2a1a22; border:1px solid rgba(42,26,34,.12); line-height:1.1; }
+.al-badge.style { background:#2a1a22; color:#fff; border-color:#2a1a22; }
+.stage.devil .al-badge.style { background:#c81e3f; color:#fff; border-color:#c81e3f; }
+.al-sec { margin-top:16px; text-align:left; }
+.al-sec-title { font-size:13px; font-weight:800; color:var(--dim); margin:0 2px 8px; }
+.al-presets { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; -webkit-overflow-scrolling:touch; }
+.al-preset { flex:none; padding:8px 12px; border-radius:14px; border:1.5px solid var(--line); background:var(--paper); color:var(--text); font-size:12.5px; font-weight:700; text-align:left; cursor:pointer; line-height:1.25; }
+.al-preset small { display:block; font-size:11px; font-weight:500; color:var(--sub); margin-top:2px; }
+.al-preset.on { background:#2a1a22; color:#fff; border-color:#2a1a22; }
+.al-preset.on small { color:rgba(255,255,255,.78); }
+.al-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; margin-bottom:12px; }
+.al-chip { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:60px; padding:8px 4px; border-radius:16px; border:1.5px solid var(--line); background:var(--soft); color:var(--text); font-size:12px; font-weight:700; cursor:pointer; line-height:1.15; text-align:center; }
+.al-chip span.ico { font-size:17px; line-height:1; }
+.al-chip.on { background:#fff0f3; border-color:#e03e5a; color:#9e1932; }
+.al-chip.on-dark { background:#2a1a22; border-color:#2a1a22; color:#fff; }
+.al-timeline { font-size:12.5px; color:var(--sub); background:var(--soft); border-radius:14px; padding:10px 12px; line-height:1.45; margin-bottom:12px; }
+.al-timeline b { color:var(--text); }
+
+/* 카톡 선물하기 느낌의 기본 피드 */
+.rec-banner { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--soft); border-radius:14px; padding:10px 12px; margin-bottom:10px; font-size:12.5px; color:var(--dim); line-height:1.35; }
+.rec-banner b { color:var(--text); }
+.rec-mini-btn { flex:none; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:5px 10px; font-size:11.5px; font-weight:700; color:var(--text); cursor:pointer; white-space:nowrap; }
+.cat-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:8px; -webkit-overflow-scrolling:touch; }
+.cat-tab { flex:none; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper); color:var(--dim); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.cat-tab.on { background:#2a1a22; color:#fff; border-color:#2a1a22; }
+.bud-row { display:flex; gap:5px; overflow-x:auto; padding-bottom:4px; margin-bottom:10px; -webkit-overflow-scrolling:touch; }
+.bud-chip { flex:none; padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--soft); color:var(--dim); font-size:11.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.bud-chip.on { background:#ffe8cc; border-color:#f08c00; color:#8a4b00; }
+.k-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+.k-card { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.k-tap { display:flex; flex-direction:column; gap:6px; text-align:left; background:var(--soft); border:0; border-radius:18px; padding:10px; cursor:pointer; width:100%; min-width:0; color:var(--text); }
+.k-tap:active { transform:scale(.97); }
+.k-img { position:relative; width:100%; aspect-ratio:1/0.86; border-radius:14px; display:grid; place-items:center; overflow:hidden; }
+.k-img svg { width:34px; height:34px; }
+.k-tag { position:absolute; top:7px; left:7px; padding:3px 7px; border-radius:999px; font-size:10.5px; font-weight:800; background:rgba(255,255,255,.92); color:#2a1a22; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.k-tag.hist { background:#ffe3e8; color:#b01e39; }
+.k-tag.rel { background:#fff3bf; color:#8c5a00; }
+.k-name { font-size:13.5px; font-weight:800; line-height:1.3; letter-spacing:-.01em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:35px; }
+.k-price { font-size:13.5px; font-weight:900; color:#d94826; line-height:1.1; }
+@media (prefers-color-scheme:dark) { .k-price { color:#ff8a6b; } }
+.k-desc { font-size:11.5px; color:var(--sub); line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.k-card .brand-row { margin-top:0; gap:4px; padding:0 2px; }
+.k-card .brand-pill { font-size:10.5px; padding:3px 7px 3px 4px; gap:4px; }
+.k-card .brand-dot { width:15px; height:15px; font-size:9.5px; border-radius:5px; }
+
+/* 밥/코스 추천 카드 */
+.meal-card-reason { display:inline-block; font-size:11px; font-weight:700; color:#a84316; background:#ffe8d9; padding:3px 8px; border-radius:999px; margin-top:3px; width:fit-content; }
+@media (prefers-color-scheme:dark) { .meal-card-reason { background:#4b2615; color:#ffb899; } }
+
 /* 포장 미리보기 (선물상자 / 초대장 / 카드) */
 .wrap-tabs { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
 .wrap-stage { border-radius:24px; padding:26px 20px; position:relative; overflow:hidden; text-align:center; border:1px solid var(--line); min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
@@ -246,6 +299,7 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
   <a id="p-catchtable" href="prompt:기념일 알라미 식당 후보를 캐치테이블에서 찾아 줘. 미연동이면 연결 안내해 줘.">캐치테이블</a>
   <a id="p-tabling" href="prompt:기념일 알라미 식당 후보를 테이블링에서 찾아 줘. 미연동이면 연결 안내해 줘.">테이블링</a>
   <a id="p-sms" href="prompt:기념일 알라미 문자메시지 초안을 써 줘. 대신 보내지 말고 미연동이면 안내해 줘.">문자메시지</a>
+<a id="p-alarm" href="prompt:기념일 알라미에서 고른 알림 방식(메일, 문자, 전화, 알람 등)대로 세팅해 줘. 미연동이면 안내해 줘."></a>
 </div>
 <div id="toast" role="alert" popover="manual"></div>
 <script>
@@ -289,6 +343,40 @@ const STORE_PREFIX = "evt:";
 const STORE_PAUSED = "cfg:paused";
 const PICKS_MAP = { message:"연락", call:"전화", meal:"밥", gift:"선물", visit:"만나기", other:"내 방식" };
 const REL_LABEL = { partner:"연인이나 배우자", parent:"부모님", friend:"친구와 동료", kid:"아이와 조카" };
+
+const ALERT_CHANNELS = [
+  { id:"push",     ico:"🔔", name:"앱 알람",     desc:"피클 푸시 알림" },
+  { id:"alarm",    ico:"⏰", name:"폰 알람",     desc:"소리 알람과 타이머" },
+  { id:"mail",     ico:"✉️", name:"메일",        desc:"후보 정리 브리핑" },
+  { id:"sms",      ico:"💬", name:"문자메시지",  desc:"내 폰으로 짧은 알림" },
+  { id:"call",     ico:"📞", name:"전화",        desc:"직접 거는 리마인드" },
+  { id:"calendar", ico:"📅", name:"캘린더",      desc:"애플과 구글 일정" },
+  { id:"slack",    ico:"💼", name:"슬랙 DM",     desc:"업무 중에도 체크" },
+  { id:"notion",   ico:"📝", name:"노션",        desc:"준비 체크리스트" },
+  { id:"todo",     ico:"✅", name:"미리알림",    desc:"챙길 일 자동 등록" }
+];
+const NAG_STYLES = [
+  { id:"gentle",       name:"조용히 한 번",     sub:"D-1 아침 알림",         timeline:"하루 전 아침에 가볍게 한 번만 알려 드려요.", channels:["push","calendar"], nag:false },
+  { id:"escalation",   name:"점점 세게",        sub:"메일→문자→알람→전화",   timeline:"D-7 메일 브리핑, D-3 문자, D-1 폰 알람, 당일 오전 리마인드 전화로 점점 세게 깨워요.", channels:["mail","sms","alarm","call","push"], nag:true },
+  { id:"countdown",    name:"카운트다운 메일",  sub:"D-14부터 후보 정리",    timeline:"D-14와 D-7에 선물과 식당 후보를 묶어서 메일로 보내 드려요.", channels:["mail","calendar","notion"], nag:false },
+  { id:"morning_call", name:"당일 모닝콜",      sub:"아침 8시 30분 전화",    timeline:"기념일 아침에 전화와 문자 초안으로 확실하게 깨워 드려요.", channels:["call","sms","alarm"], nag:true },
+  { id:"devil",        name:"소악마 총동원",    sub:"D-7부터 전부 울림",     timeline:"소악마 변신! D-7부터 안 챙기면 알람, 문자, 전화, 슬랙까지 총동원해요.", channels:["push","alarm","sms","call","slack","mail"], nag:true },
+  { id:"silent_memo",  name:"캘린더에만 쓱",    sub:"소리 없이 일정 등록",   timeline:"알림은 울리지 않고 캘린더와 노션 체크리스트에만 조용히 적어 둬요.", channels:["calendar","notion"], nag:false }
+];
+const DEFAULT_CHANNELS = nag => nag ? ["mail","sms","alarm","call","push"] : ["push","calendar"];
+function normalizeChannels(arr, nag) {
+  const valid = new Set(ALERT_CHANNELS.map(c => c.id));
+  const out = Array.isArray(arr) ? arr.filter(x => valid.has(x)) : [];
+  return out.length ? Array.from(new Set(out)) : DEFAULT_CHANNELS(nag);
+}
+function channelLabel(id) {
+  const hit = ALERT_CHANNELS.find(c => c.id === id);
+  return hit ? hit.name : id;
+}
+function styleObj(id, nag) {
+  return NAG_STYLES.find(s => s.id === id) || NAG_STYLES.find(s => s.id === (nag ? "escalation" : "gentle"));
+}
+
 function inferRelation(name, kind, note) {
   const txt = `${name || ""} ${note || ""}`.toLowerCase();
   if (/엄마|어머니|아빠|아버지|부모|할머니|할아버지|외할|친할|장모|장인|시어머|시아버|시모|시부|환갑|칠순|팔순|parent|mom|dad|mother|father/.test(txt)) return "parent";
@@ -373,6 +461,8 @@ function makeView(ev, todayIso) {
     snooze: t.snooze || null,
     relation: ev.relation || inferRelation(ev.name, ev.kind, ev.contact_note),
     contact_note: ev.contact_note || "",
+    channels: normalizeChannels(ev.channels, Boolean(ev.nag)),
+    nag_style: ev.nag_style || (ev.nag ? "escalation" : "gentle"),
     next_at: null
   };
 }
@@ -400,6 +490,8 @@ function localCall(path, data) {
       nag: Boolean(data.nag),
       relation: data.relation || inferRelation(name, data.kind || "birthday", data.contact_note || ""),
       contact_note: String(data.contact_note || "").slice(0, 80),
+      channels: normalizeChannels(data.channels, Boolean(data.nag)),
+      nag_style: data.nag_style || (data.nag ? "escalation" : "gentle"),
       turn: { status:"open", pick:null, words:"", options:[], snooze:null }
     });
     return Object.assign(buildState(), { id });
@@ -418,6 +510,8 @@ function localCall(path, data) {
     target.nag = Boolean(data.nag);
     if (data.relation !== undefined) target.relation = data.relation;
     if (data.contact_note !== undefined) target.contact_note = String(data.contact_note || "").slice(0, 80);
+    if (data.channels !== undefined) target.channels = normalizeChannels(data.channels, target.nag);
+    if (data.nag_style !== undefined) target.nag_style = String(data.nag_style || (target.nag ? "escalation" : "gentle"));
     writeEvent(target);
     return Object.assign(buildState(), { id: target.id });
   }
@@ -528,7 +622,16 @@ function stage(e) {
   } else acts = [h("div", { className:"pair" }, btn("go", () => plan(e), e.kind === "memorial" ? "어떻게 보낼지 정하기" : e.days > 7 ? "미리 정해 두기" : "뭐 할지 정하기"), named(more()))];
   return h("section", { className:"stage " + (e ? m + (e.nag && m !== "calm" ? " devil" : "") : "hello solo") }, bubble, body, h("h1", { className:"who" }, e ? e.label : "기념일 알라미"),
     e ? h("p", { className:"when" }, dateText(e)) : null,
-    (e && e.nag && m !== "calm") ? h("span", { className:"devil-badge" }, "😈 지독하게 잔소리 중") : null, h("div", { className:"acts" }, acts));
+    (e && e.nag && m !== "calm") ? h("span", { className:"devil-badge" }, "😈 지독하게 잔소리 중") : null,
+    (e && e.status === "open") ? h("button", { type:"button", className:"alarm-summary", onclick:() => editAlarms(e), "aria-label":"알림 방식 바꾸기" },
+      h("span", { className:"al-badge style" }, styleObj(e.nag_style, e.nag).name),
+      ...(e.channels || []).slice(0, 4).map(cid => {
+        const c = ALERT_CHANNELS.find(x => x.id === cid);
+        return h("span", { className:"al-badge" }, c ? `${c.ico} ${c.name}` : cid);
+      }),
+      ((e.channels || []).length > 4) ? h("span", { className:"al-badge" }, `+${e.channels.length - 4}`) : null
+    ) : null,
+    h("div", { className:"acts" }, acts));
 }
 function slider(e) {
   const t = h("span", {}, "다 했으면 쭉 밀기");
@@ -584,7 +687,8 @@ function later(e) {
     open && !e.pick ? o("이미 챙겼어요", () => finish(e)) : null,
     open ? o("이번엔 패스", () => act("close", { id:e.id, status:"skipped" })) : null,
     open ? null : o("되돌리기", () => act("close", { id:e.id, status:"open" })),
-    o("날짜 알림 바꾸기", () => { sheet.close(); add(e); }),
+    o("알림 방식 세팅", () => { sheet.close(); editAlarms(e); }),
+    o("날짜 수정하기", () => { sheet.close(); add(e); }),
     o("삭제", ev => { const b = ev.currentTarget; if (b.dataset.sure) return act("events/delete", { id:e.id }, () => { at = null; }); b.dataset.sure = 1; b.textContent = "진짜요? 한 번 더 누르면 삭제"; }, "hot")));
   const kids = sheet.querySelectorAll(".opts button"); if (kids.length % 2) kids[kids.length - 1].classList.add("full");
   sheet.showModal();
@@ -787,58 +891,369 @@ function flattenAllGifts() {
   }
   return out;
 }
-function giftWizard(e, backFn, onPick) {
-  const autoWho = (e && (e.relation || inferRelation(e.name, e.kind, e.contact_note))) || null;
-  const g = { who:autoWho, budget:null, vibe:null };
-  const gTile = ([id, name, color], sub, fn) => {
-    const t = btn("tile", fn, h("span", {}, name), sub ? h("small", {}, sub) : null);
-    t.style.background = color;
-    t.style.minHeight = "104px";
-    return t;
-  };
-  const sWho = () => page("hello", 1, 4, backFn, "누구한테 줄 선물이에요?",
-    h("div", { className:"tiles" }, G_WHO.map(w => gTile(w, "", async () => { g.who = w[0]; if (e && e.id) { await call("events/update", { id:e.id, name:e.name, kind:e.kind, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag, relation:w[0], contact_note:e.contact_note || "" }); } sBudget(); }))));
-  const sSearch = () => {
-    const qInput = h("input", { className:"gift-search", type:"search", placeholder:"선물 이름, 느낌, 가격대 검색 (예: 향수, 한우, 호캉스)" });
-    const resBox = h("div", {});
-    const all = flattenAllGifts();
-    const drawRes = () => {
-      const q = qInput.value.trim().toLowerCase();
-      const hits = (q ? all.filter(it => `${it.name} ${it.price} ${it.desc}`.toLowerCase().includes(q)) : all).slice(0, 12);
-      resBox.replaceChildren(...(hits.length
-        ? hits.map(it => giftCardEl(it.vk, it.name, it.price, it.desc, () => onPick(`${it.name} (${it.price})`)))
-        : [h("p", { className:"gift-meta" }, "딱 맞는 항목이 없어요. 아래 버튼으로 피클에게 실제 상품 검색을 부탁해 보세요.")]));
-    };
-    qInput.addEventListener("input", drawRes);
-    drawRes();
-    page("wake", 1, 1, autoWho ? sBudget : sWho, "어떤 선물을 찾고 계세요?",
-      qInput,
-      resBox,
-      h("div", { className:"brand-row", style:"justify-content:center;margin-top:8px" }, brandPill("naver"), brandPill("coupang")));
-  };
-  const sBudget = () => page("ready", 2, 4, autoWho ? backFn : sWho,
-    g.who && REL_LABEL[g.who] ? `${REL_LABEL[g.who]} 맞춤 선물, 예산은 어느 정도예요?` : "예산은 어느 정도가 편하세요?",
-    btn("idea", sSearch, "키워드로 선물 바로 검색하기"),
-    g.who && REL_LABEL[g.who] ? btn("idea", () => sWho(), `관계 바꾸기 (현재: ${REL_LABEL[g.who]})`) : null,
-    h("div", { className:"tiles" }, G_BUDGET.map(b => gTile(b, "", () => { g.budget = b[0]; sVibe(); }))));
-  const sVibe = () => page("wake", 3, 4, sBudget, "어떤 느낌이 제일 좋아요?",
-    h("div", { className:"tiles" }, G_VIBE.map(v => gTile(v, "", () => { g.vibe = v[0]; sResult(); }))));
-  const sResult = () => {
-    const wl = G_WHO.find(x => x[0] === g.who)[1];
-    const bl = G_BUDGET.find(x => x[0] === g.budget)[1];
-    const vl = G_VIBE.find(x => x[0] === g.vibe)[1];
-    const items = (GIFTS[g.who] && GIFTS[g.who][g.budget] && GIFTS[g.who][g.budget][g.vibe]) || [];
-    page("done", 4, 4, sVibe, "딱 맞는 선물 3개 골랐어요! 하나 눌러 보세요.",
-      h("p", { className:"gift-meta" }, `${wl}, ${bl}, ${vl} (하나 고르면 계획에 바로 담겨요)`),
-      items.map(([name, price, desc]) =>
-        giftCardEl(g.vibe, name, price, desc, () => onPick(`${name} (${price})`))),
+/* ── 이전 기록과 관계 기반 추천 점수 ── */
+function getHistoryHints(e) {
+  const words = [];
+  if (e && e.words) words.push(String(e.words));
+  if (e && e.contact_note) words.push(String(e.contact_note));
+  const rel = (e && (e.relation || inferRelation(e.name, e.kind, e.contact_note))) || null;
+  if (S && Array.isArray(S.events)) {
+    S.events.forEach(ev => {
+      if (e && ev.id === e.id) return;
+      if ((e && ev.name && e.name === ev.name) || (rel && ev.relation === rel)) {
+        if (ev.words) words.push(String(ev.words));
+      }
+    });
+  }
+  const joined = words.join(" ").toLowerCase();
+  const tokens = Array.from(new Set(joined.split(/[\s,()/~]+/).filter(t => t.length >= 2 && !/약|만원|만|원|기준|인|세트/.test(t)))).slice(0, 8);
+  const label = e && e.words ? String(e.words).trim().slice(0, 18) : "";
+  return { rel, tokens, label, raw: joined };
+}
 
-      h("div", { className:"gift-actions" },
-        btn("", sSearch, "선물 검색"),
-        btn("", sVibe, "느낌 바꾸기"),
-        btn("", sWho, "처음부터")));
+function giftCategory(vk, name, desc) {
+  const txt = `${name} ${desc}`;
+  if (/기프티콘|모바일권|케이크|마카롱|휘낭시에|쿠키|드립백|초콜릿|과자|디저트|꿀|약과|곶감|과일|청 세트/.test(txt)) return "voucher";
+  if (/향수|핸드크림|핸드 밤|핸드워시|에센스|스킨|배스밤|입욕제|룸스프레이|디퓨저|캔들|아로마/.test(txt)) return "beauty";
+  if (/식사|뷔페|오마카세|파인다이닝|레스토랑|디너|런치|코스|한우|스테이크|와인|위스키|샴페인|티 |도우룸|콘피에르|원스|테루아|파씨오네|매튜|제미|마리포사|미지|라룬비올렛|파크뷰/.test(txt)) return "dining";
+  if (vk === "exp" || /티켓|예매권|클래스|호캉스|여행|스튜디오|스파|이용권|박물관|아쿠아리움/.test(txt)) return "exp";
+  return "living";
+}
+
+function giftWizard(e, backFn, onPick) {
+  const hints = getHistoryHints(e);
+  const state = { who: hints.rel || null, cat: "rec", budget: "all", q: "" };
+  const all = flattenAllGifts().map(it => ({
+    ...it,
+    cat: giftCategory(it.vk, it.name, it.desc)
+  }));
+
+  const scoreItem = it => {
+    let s = 0;
+    const text = `${it.name} ${it.desc} ${it.price}`.toLowerCase();
+    let tag = "";
+    let tagCls = "";
+    if (state.who && it.wk === state.who) {
+      s += 40;
+      tag = "관계 맞춤";
+      tagCls = "rel";
+    }
+    const matchedTok = hints.tokens.find(tok => text.includes(tok));
+    if (matchedTok) {
+      s += 55;
+      tag = "이전 기록";
+      tagCls = "hist";
+    }
+    if (e && e.kind === "anniversary" && /결혼|커플|2인|디너|향수|샴페인|호캉스|꽃/.test(text)) s += 18;
+    if (e && e.kind === "birthday" && /생일|케이크|기프티콘|한우|향수|코스/.test(text)) s += 14;
+    if (!tag && /도우룸|콘피에르|원스|테루아|조말론|이솝|딥티크|논픽션|탬버린즈|정관장|설화수|에어팟|한우/.test(it.name)) {
+      s += 10;
+      tag = "인기";
+    }
+    return { ...it, score: s, tag, tagCls };
   };
-  autoWho ? sBudget() : sWho();
+
+  const sWho = () => {
+    const gTile = ([id, name, color]) => {
+      const t = btn("tile", async () => {
+        state.who = id;
+        if (e && e.id) {
+          await call("events/update", {
+            id: e.id, name: e.name, kind: e.kind, calendar: e.calendar,
+            month: e.month, day: e.day, year: e.year, nag: e.nag,
+            relation: id, contact_note: e.contact_note || "",
+            channels: e.channels, nag_style: e.nag_style
+          });
+        }
+        sFeed();
+      }, h("span", {}, name));
+      t.style.background = color;
+      t.style.minHeight = "96px";
+      return t;
+    };
+    page("hello", 1, 2, sFeed, "누구한테 줄 선물이에요?",
+      h("p", { className:"gift-meta" }, "한 번 골라 두면 다음에도 알아서 맞춤 추천해 드려요."),
+      h("div", { className:"tiles" }, G_WHO.map(gTile)));
+  };
+
+  const sGuided = () => {
+    let bPick = null;
+    const drawB = () => page("ready", 1, 2, sFeed, "예산은 어느 정도가 편하세요?",
+      h("div", { className:"tiles" }, G_BUDGET.map(b => {
+        const t = btn("tile", () => { bPick = b[0]; drawV(); }, h("span", {}, b[1]));
+        t.style.background = b[2]; t.style.minHeight = "96px"; return t;
+      })));
+    const drawV = () => page("wake", 2, 2, drawB, "어떤 느낌이 좋아요?",
+      h("div", { className:"tiles" }, G_VIBE.map(v => {
+        const t = btn("tile", () => {
+          state.budget = bPick;
+          state.cat = v[0] === "food" ? "dining" : v[0] === "mood" ? "beauty" : v[0] === "exp" ? "exp" : "living";
+          sFeed();
+        }, h("span", {}, v[1]));
+        t.style.background = v[2]; t.style.minHeight = "96px"; return t;
+      })));
+    drawB();
+  };
+
+  const CATS = [
+    ["rec", "맞춤 추천"],
+    ["voucher", "교환권/디저트"],
+    ["beauty", "뷰티/향수"],
+    ["living", "리빙/실용"],
+    ["dining", "미식/식사"],
+    ["exp", "취향/경험"],
+    ["all", "전체"]
+  ];
+  const BUDS = [
+    ["all", "전체"],
+    ["u3", "3만 이하"],
+    ["b37", "3~7만"],
+    ["b715", "7~15만"],
+    ["o15", "15만+"]
+  ];
+
+  const renderFeed = (catBox, budBox, gridBox, countEl) => {
+    catBox.replaceChildren(...CATS.map(([k, label]) =>
+      btn("cat-tab" + (state.cat === k ? " on" : ""), () => { state.cat = k; renderFeed(catBox, budBox, gridBox, countEl); }, label)));
+    budBox.replaceChildren(...BUDS.map(([k, label]) =>
+      btn("bud-chip" + (state.budget === k ? " on" : ""), () => { state.budget = k; renderFeed(catBox, budBox, gridBox, countEl); }, label)));
+
+    const q = state.q.trim().toLowerCase();
+    let list = all.map(scoreItem);
+    if (state.budget !== "all") list = list.filter(it => it.bk === state.budget);
+    if (state.cat !== "all" && state.cat !== "rec") list = list.filter(it => it.cat === state.cat);
+    if (q) list = list.filter(it => `${it.name} ${it.price} ${it.desc}`.toLowerCase().includes(q));
+    list.sort((a, b) => b.score - a.score);
+    const seen = new Set();
+    list = list.filter(it => {
+      if (seen.has(it.name)) return false;
+      seen.add(it.name);
+      return true;
+    }).slice(0, q ? 20 : 16);
+
+    countEl.textContent = q ? `‘${state.q.trim()}’ 검색 결과 ${list.length}개` : (state.cat === "rec" ? "관계와 이전 기록 바탕 추천" : `${CATS.find(c => c[0] === state.cat)[1]} ${list.length}개`);
+
+    if (!list.length) {
+      gridBox.replaceChildren(h("p", { className:"gift-meta" }, "딱 맞는 항목이 없어요. 아래 배지로 피클에게 실제 상품 검색을 부탁해 보세요."));
+      return;
+    }
+
+    gridBox.replaceChildren(...list.map(it => {
+      const m = GIFT_META[it.vk] || GIFT_META.use;
+      const thumb = h("div", { className:"k-img", style:`background:${m.bg};color:${m.color}` },
+        it.tag ? h("span", { className:"k-tag " + it.tagCls }, it.tag) : null,
+        svg(`<path d="${m.path}" fill="currentColor"/>`, "0 0 24 24"));
+      const tap = btn("k-tap", () => onPick(`${it.name} (${it.price})`),
+        thumb,
+        h("div", { className:"k-name" }, it.name),
+        h("div", { className:"k-price" }, it.price),
+        h("div", { className:"k-desc" }, it.desc));
+      const apps = appsForGift(it.vk, it.name, it.desc);
+      const itemTxt = `${it.name} (${it.price})`;
+      const row = h("div", { className:"brand-row" }, apps.map(k => brandPill(k, true, itemTxt)));
+      return h("div", { className:"k-card" }, tap, row);
+    }));
+  };
+
+  const sFeed = () => {
+    const qInput = h("input", { className:"gift-search", type:"search", value: state.q, placeholder:"선물 이름, 브랜드, 느낌 검색 (예: 향수, 한우, 케이크)" });
+    const catBox = h("div", { className:"cat-tabs" });
+    const budBox = h("div", { className:"bud-row" });
+    const countEl = h("p", { className:"group", style:"margin:4px 2px 8px" }, "");
+    const gridBox = h("div", { className:"k-grid" });
+    qInput.addEventListener("input", () => { state.q = qInput.value; renderFeed(catBox, budBox, gridBox, countEl); });
+    renderFeed(catBox, budBox, gridBox, countEl);
+
+    const relTxt = state.who && REL_LABEL[state.who] ? REL_LABEL[state.who] : "미지정";
+    const histTxt = hints.label ? `   이전 ‘${hints.label}’` : "";
+    const banner = h("div", { className:"rec-banner" },
+      h("span", {}, h("b", {}, `관계: ${relTxt}`), histTxt ? ` / 이전 기록 ‘${hints.label}’ 반영` : " / 고를수록 취향을 기억해요"),
+      btn("rec-mini-btn", sWho, state.who ? "관계 바꾸기" : "관계 고르기"));
+
+    page("done", 1, 1, backFn, `${e ? e.name : "기념일"} 맞춤 선물하기`,
+      qInput,
+      banner,
+      catBox,
+      budBox,
+      countEl,
+      gridBox,
+      h("div", { className:"gift-actions" },
+        btn("", sGuided, "예산과 느낌으로 좁히기"),
+        btn("", () => onPick(state.q.trim() || "선물 추천 요청"), "직접 적고 넘어가기")),
+      h("div", { className:"brand-row", style:"justify-content:center;margin-top:8px" },
+        brandPill("naver", true, e ? e.label : "기념일 선물"),
+        brandPill("coupang", true, e ? e.label : "기념일 선물")));
+  };
+  sFeed();
+}
+
+/* ── 밥/코스 고르기 & 대략 요청 → 알잘딱깔센 추천 ── */
+const MEAL_SPOTS = [
+  { name:"광화문 도우룸 디너 쉐어 (2인)", area:"광화문", cat:"western", budget:"b1020", price:"15만 원", rel:["partner","friend"], kw:"파스타 양식 파인다이닝 코스 레터링 분위기 생면 데이트 기념일", desc:"생면 파스타 코스, 캐치테이블 레터링 요청 가능해요" },
+  { name:"종각 콘피에르 셀렉션 그랑서울점 (2인)", area:"종각", cat:"western", budget:"b1020", price:"약 13.8~15.8만 원", rel:["partner","friend"], kw:"파인다이닝 코스 양식 7코스 청계천 분위기 기념일 데이트", desc:"7코스(1인 6.9~7.9만 원), 식사 후 청계천 산책 좋아요" },
+  { name:"합정 원스 디너 코스 (2인)", area:"합정", cat:"western", budget:"b1020", price:"13.6만 원", rel:["partner","friend"], kw:"양식 파인다이닝 코스 디너 오리 논알콜 분위기", desc:"오리가슴살 포함 7코스, 논알콜 음료가 다양해요" },
+  { name:"신사 테루아 디너 코스 (2인)", area:"신사", cat:"western", budget:"b1020", price:"15.6만 원", rel:["partner"], kw:"파인다이닝 코스 와인 기념일 레터링 디저트 분위기", desc:"7코스(1인 7.8만 원), 기념일 무료 레터링 디저트 제공해요" },
+  { name:"압구정 파씨오네 런치 코스 (2인)", area:"압구정", cat:"western", budget:"b1020", price:"14만 원", rel:["partner","parent"], kw:"프렌치 미쉐린 런치 코스 양식 부모님 점심", desc:"미쉐린 플레이트 프렌치 런치(1인 7만 원)예요" },
+  { name:"압구정 파씨오네 디너 코스 (2인)", area:"압구정", cat:"western", budget:"o20", price:"24만 원", rel:["partner"], kw:"프렌치 미쉐린 디너 코스 양식 특별한 날", desc:"격식 있는 프렌치 디너 코스, 캐치테이블 예약이에요" },
+  { name:"성수 매튜 디너 코스 (2인)", area:"성수", cat:"western", budget:"o20", price:"24만 원", rel:["partner","friend"], kw:"성수 파인다이닝 디너 코스 케이크 생일", desc:"생일자 방문 시 초코케이크 제공, 분위기 좋아요" },
+  { name:"잠실 레스토랑 제미 디너 코스 (2인)", area:"잠실", cat:"western", budget:"o20", price:"28만 원", rel:["partner"], kw:"잠실 프렌치 프라이빗 디너 코스 조용한 기념일", desc:"조용하고 프라이빗한 제철 프렌치 코스예요" },
+  { name:"여의도 페어몬트 마리포사 디너 (2인)", area:"여의도", cat:"hotel", budget:"o20", price:"약 29~36만 원", rel:["partner","parent"], kw:"호텔 시티뷰 야경 디너 코스 기념일 레터링", desc:"29층 시티뷰, 기념일 디저트 레터링 가능해요" },
+  { name:"신라호텔 더 파크뷰 뷔페 (2인)", area:"장충동", cat:"hotel", budget:"o20", price:"약 35~40만 원", rel:["partner","parent","kid"], kw:"호텔 뷔페 가족 환갑 생신 기념일 호불호 없음", desc:"기념일 대표 호텔 뷔페, 부모님과 가족 모두 만족해요" },
+  { name:"합정 미지 한식 오마카세 (2인)", area:"합정", cat:"jp", budget:"b1020", price:"13.8만 원", rel:["partner","parent"], kw:"한식 오마카세 코스 조용한 부모님 효도 디너", desc:"합정역 도보 5분, 정갈한 한식 디너 코스예요" },
+  { name:"한남동 뜨락 한우구이 (2인)", area:"한남", cat:"kr", budget:"b1020", price:"약 12~16만 원", rel:["partner","parent","friend"], kw:"고깃집 한우 구이 안심 소고기 고기 생일 가족", desc:"서버가 직접 구워 주는 깔끔한 한우 전문점이에요" },
+  { name:"역삼 삼원가든 갈비 가족 식사 (2인)", area:"역삼", cat:"kr", budget:"b1020", price:"약 10~15만 원", rel:["parent","kid","friend"], kw:"고깃집 갈비 한우 한정식 가족 룸 부모님", desc:"정원과 룸이 넉넉해 부모님이나 아이와 가기 좋아요" },
+  { name:"성수 대도식당 등심 (2인)", area:"성수", cat:"kr", budget:"b510", price:"약 9~11만 원", rel:["friend","partner","parent"], kw:"고깃집 등심 소고기 볶음밥 회식 친구 캐주얼", desc:"오래 사랑받는 한우 등심과 깍두기 볶음밥 조합이에요" },
+  { name:"홍대 라룬비올렛 디너 코스 (1인)", area:"홍대", cat:"western", budget:"u5", price:"약 4.8만 원", rel:["friend","partner"], kw:"가성비 캐주얼 프렌치 코스 디너 데이트 친구", desc:"부담 없는 가격으로 즐기는 캐주얼 프렌치예요" },
+  { name:"을지로 보석 한식 코스 (1인)", area:"을지로", cat:"kr", budget:"b510", price:"약 6~8만 원", rel:["friend","partner"], kw:"한식 코스 이자카야 와인 막걸리 친구 분위기", desc:"감각적인 제철 한식 안주와 술 페어링으로 인기예요" },
+  { name:"북촌 온지음 한식 반상 (1인)", area:"종로", cat:"kr", budget:"b510", price:"약 7~9만 원", rel:["parent","partner"], kw:"한정식 한식 부모님 상견례 환갑 조용한 격식", desc:"격식 있는 한식 차림으로 부모님 생신에 딱 좋아요" },
+  { name:"한남동 패션5 디저트 브런치 (2인)", area:"한남", cat:"cafe", budget:"u5", price:"약 3~5만 원", rel:["friend","partner","kid"], kw:"카페 브런치 케이크 디저트 커피 가볍게 생일", desc:"케이크와 빵 고르기 좋은 한남동 대표 디저트 공간이에요" },
+  { name:"삼청동 어니언 한옥 카페 (2인)", area:"안국", cat:"cafe", budget:"u5", price:"약 2~4만 원", rel:["friend","parent","kid"], kw:"카페 한옥 브런치 빵 산책 나들이 부모님 아이", desc:"산책 겸 들르기 좋은 따뜻한 한옥 베이커리 카페예요" }
+];
+
+function mealWizard(e, backFn, onPick) {
+  const hints = getHistoryHints(e);
+  const initialQ = (e && e.pick === "meal" && e.words) ? e.words : "";
+  const state = { cat: "all", budget: "all", q: initialQ };
+  const CATS = [
+    ["all", "전체"],
+    ["kr", "한식/고깃집"],
+    ["jp", "오마카세/코스"],
+    ["western", "양식/파인다이닝"],
+    ["hotel", "호텔/뷔페"],
+    ["cafe", "카페/브런치"]
+  ];
+  const BUDS = [
+    ["all", "상관없음"],
+    ["u5", "5만 이하"],
+    ["b510", "5~10만"],
+    ["b1020", "10~20만"],
+    ["o20", "20만+"]
+  ];
+
+  const drawMeal = () => {
+    const qInput = h("input", { className:"gift-search", type:"search", value:state.q, placeholder:"대략 적어 보세요 (예: 고깃집, 조용한 코스, 부모님 한정식)" });
+    const catBox = h("div", { className:"cat-tabs" });
+    const budBox = h("div", { className:"bud-row" });
+    const resBox = h("div", {});
+
+    const renderRes = () => {
+      catBox.replaceChildren(...CATS.map(([k, label]) =>
+        btn("cat-tab" + (state.cat === k ? " on" : ""), () => { state.cat = k; renderRes(); }, label)));
+      budBox.replaceChildren(...BUDS.map(([k, label]) =>
+        btn("bud-chip" + (state.budget === k ? " on" : ""), () => { state.budget = k; renderRes(); }, label)));
+
+      const q = state.q.trim().toLowerCase();
+      const qToks = q ? q.split(/[\s,/]+/).filter(t => t.length >= 1) : [];
+      let scored = MEAL_SPOTS.map(sp => {
+        const hay = `${sp.name} ${sp.area} ${sp.kw} ${sp.desc}`.toLowerCase();
+        let sc = 0;
+        const reasons = [];
+        if (state.cat !== "all" && sp.cat !== state.cat) sc -= 100;
+        if (state.budget !== "all" && sp.budget !== state.budget) sc -= 100;
+        if (qToks.length) {
+          const hits = qToks.filter(t => hay.includes(t));
+          if (hits.length) { sc += hits.length * 45; reasons.push(`‘${hits[0]}’ 맞춤`); }
+          else sc -= 35;
+        }
+        if (hints.rel && sp.rel.includes(hints.rel)) {
+          sc += 25;
+          reasons.push(`${REL_LABEL[hints.rel]} 추천`);
+        }
+        const hTok = hints.tokens.find(t => hay.includes(t));
+        if (hTok && !qToks.includes(hTok)) {
+          sc += 30;
+          reasons.push(`이전 ‘${hTok}’ 반영`);
+        }
+        return { ...sp, sc, reason: reasons[0] || "인기 코스" };
+      }).filter(x => x.sc > -50);
+      scored.sort((a, b) => b.sc - a.sc);
+      const top = scored.slice(0, 8);
+
+      if (!top.length) {
+        resBox.replaceChildren(h("p", { className:"gift-meta" }, "조건에 딱 맞는 식당이 없어요. 아래 캐치테이블/테이블링 배지로 피클에게 바로 찾아 달라고 해 보세요."));
+        return;
+      }
+
+      resBox.replaceChildren(...top.map(sp => {
+        const m = GIFT_META.exp;
+        const thumb = h("span", { className:"gift-thumb", style:`background:${m.bg};color:${m.color}` },
+          svg(`<path d="${m.path}" fill="currentColor"/>`, "0 0 24 24"));
+        const info = h("span", { className:"gift-info" },
+          h("b", {}, sp.name),
+          h("span", { className:"g-price" }, `${sp.price}  (${sp.area})`),
+          h("small", {}, sp.desc),
+          h("span", { className:"meal-card-reason" }, sp.reason));
+        const card = btn("gift-card with-thumb", () => onPick(`${sp.name} (${sp.price})`), thumb, info);
+        const itemTxt = `${sp.name} (${sp.price})`;
+        const row = h("div", { className:"brand-row" }, brandPill("catch", true, itemTxt), brandPill("tabling", true, itemTxt));
+        return h("div", { className:"gift-wrap" }, card, row);
+      }));
+    };
+
+    qInput.addEventListener("input", () => { state.q = qInput.value; renderRes(); });
+    renderRes();
+
+    page("wake", 1, 2, backFn, "어디서 먹을까요? 대략 적으면 골라 드려요!",
+      qInput,
+      catBox,
+      budBox,
+      resBox,
+      h("div", { className:"gift-actions" },
+        btn("", () => onPick(state.q.trim() || "근처 맛집 식사"), "입력한 말로 바로 적기")));
+  };
+  drawMeal();
+}
+
+/* ── 메인 화면에서 알림 방식만 빠르게 수정 ── */
+function editAlarms(e) {
+  let selStyle = e.nag_style || (e.nag ? "escalation" : "gentle");
+  let selCh = new Set(normalizeChannels(e.channels, e.nag));
+  let isNag = Boolean(e.nag);
+
+  const drawAlarms = () => {
+    const st = styleObj(selStyle, isNag);
+    const isDev = selStyle === "devil" || (isNag && e.kind !== "memorial");
+    const presetRow = h("div", { className:"al-presets" }, NAG_STYLES.map(s =>
+      btn("al-preset" + (selStyle === s.id ? " on" : ""), () => {
+        selStyle = s.id;
+        isNag = Boolean(s.nag);
+        selCh = new Set(s.channels);
+        drawAlarms();
+      }, s.name, h("small", {}, s.sub))));
+
+    const grid = h("div", { className:"al-grid" }, ALERT_CHANNELS.map(c => {
+      const on = selCh.has(c.id);
+      return btn("al-chip" + (on ? " on" : ""), () => {
+        if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
+        else selCh.add(c.id);
+        drawAlarms();
+      }, h("span", { className:"ico" }, c.ico), c.name);
+    }));
+
+    const ok = btn("go", () => act("events/update", {
+      id: e.id, name: e.name, kind: e.kind, calendar: e.calendar,
+      month: e.month, day: e.day, year: e.year,
+      nag: isNag, nag_style: selStyle, channels: Array.from(selCh),
+      relation: e.relation, contact_note: e.contact_note
+    }, () => {
+      at = e.id;
+      flow.classList.remove("flow-devil");
+      toast(`${e.label}, ${Array.from(selCh).length}가지 알림 방식으로 저장했어요!`);
+    }), "이 알림 방식 저장하기");
+
+    page(e.kind === "memorial" ? "calm" : isDev ? "ring" : "ready", 1, 1, null,
+      `${e.label}, 어떻게 깨워 드릴까요?`,
+      h("div", { className:"al-sec" },
+        h("p", { className:"al-sec-title" }, "창의적인 알림 루틴"),
+        presetRow,
+        h("div", { className:"al-timeline" }, h("b", {}, `${st.name}: `), st.timeline),
+        h("p", { className:"al-sec-title" }, "알림 받을 채널 (복수 선택)"),
+        grid),
+      promptBtn("link", "p-alarm", "피클에게 선택한 채널 연결 부탁하기"),
+      foot(ok));
+    flow.classList.toggle("flow-devil", Boolean(selStyle === "devil" && e.kind !== "memorial"));
+  };
+  drawAlarms();
 }
 
 const MSG_TEMPLATES = {
@@ -935,11 +1350,12 @@ function wrapPreview(e, text, backFn, pick = "gift") {
 function plan(e, chosen) {
   const calm = e.kind === "memorial";
   const openGiftFinder = () => giftWizard(e, first, pickedText => second("gift", pickedText, false));
+  const openMealFinder = () => mealWizard(e, first, pickedText => second("meal", pickedText, false));
   const first = () => page(calm ? "calm" : "wake", 1, 2, null, calm ? "어떻게 보낼까요?" : `${e.label}, 어떤 쪽이 좋아요?`,
     e.options.length ? h("div", { style:"margin-bottom:16px" }, h("p", { className:"group" }, "피클이 찾아 둔 후보"), e.options.map(o => btn("idea", () => second(o.pick, o.title), o.title))) : null,
     (!calm && e.relation && REL_LABEL[e.relation]) ? h("p", { className:"group" }, `연락처 관계: ${REL_LABEL[e.relation]}${e.contact_note ? "   " + e.contact_note : ""}`) : null,
-    calm ? null : btn("gift-shortcut", openGiftFinder, "선물 추천과 검색"),
-    h("div", { className:"tiles" }, picks(e).map(p => tile(p, () => p[0] === "gift" ? openGiftFinder() : second(p[0])))),
+    calm ? null : btn("gift-shortcut", openGiftFinder, "카톡처럼 맞춤 선물 고르기"),
+    h("div", { className:"tiles" }, picks(e).map(p => tile(p, () => p[0] === "gift" ? openGiftFinder() : p[0] === "meal" ? openMealFinder() : second(p[0])))),
     calm ? null : h("div", { className:"brand-row", style:"justify-content:center;margin-top:12px" }, brandPill("naver", true, e.label), brandPill("coupang", true, e.label), brandPill("catch", true, e.label), brandPill("tabling", true, e.label), brandPill("sms", true, e.label)),
     calm ? null : btn("link", () => second("message", "", true), "아직 모르겠어요, 그냥 대신 해 주시면 안 돼요?"));
   const second = (pick, preset = e.pick === pick ? e.words : "", dodge) => {
@@ -1077,7 +1493,7 @@ function importCalendar() {
 
 function add(e) {
   const now = S.today.split("-").map(Number);
-  const v = e ? { id:e.id, kind:e.kind, name:e.name, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag } : { kind:null, name:"", calendar:"solar", month:now[1], day:null, year:null, nag:null };
+  const v = e ? { id:e.id, kind:e.kind, name:e.name, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag, nag_style:e.nag_style || (e.nag ? "escalation" : "gentle"), channels:normalizeChannels(e.channels, e.nag) } : { kind:null, name:"", calendar:"solar", month:now[1], day:null, year:null, nag:null, nag_style:"gentle", channels:["push","calendar"] };
   const kind = () => page("hello", 1, 4, null, "무슨 날 맡길래요?", KINDS.map(k => { const t = tile(k, () => { v.kind = k[0]; name(); }); t.classList.add("wide"); if (e) t.setAttribute("aria-pressed", String(v.kind === k[0])); return t; }));
   const name = () => {
     const i = h("input", { className:"big", maxLength:30, value:v.name, autocomplete:"off", enterKeyHint:"next", placeholder:v.kind === "anniversary" ? "결혼기념일" : v.kind === "memorial" ? "할아버지" : "엄마", "aria-label":"이름" });
@@ -1104,19 +1520,26 @@ function add(e) {
     const calm = v.kind === "memorial";
     if (v.nag === null || v.nag === undefined) v.nag = false;
     const renderMode = () => {
-      const isDev = Boolean(!calm && v.nag);
+      const isDev = Boolean(!calm && (v.nag || v.nag_style === "devil"));
+      const selCh = new Set(normalizeChannels(v.channels, v.nag));
+      const st = styleObj(v.nag_style, v.nag);
       flow.classList.toggle("flow-devil", isDev);
       const preview = h("div", { className:"flow-mascot" }, clock(calm ? "calm" : isDev ? "ring" : "sleep", isDev ? "!!" : "ZZ", isDev));
-      const save = () => act(e ? "events/update" : "events", { ...v, nag: Boolean(v.nag) }, () => {
+      const save = () => act(e ? "events/update" : "events", { ...v, nag: Boolean(v.nag), nag_style: v.nag_style, channels: Array.from(selCh) }, () => {
         if (S && S.id) at = S.id;
         flow.classList.remove("flow-devil");
         poke = 0;
         scrollTo(0, 0);
         party();
-        toast(e ? `${v.name}, 수정해서 저장했어요!` : `${v.name}, ${v.nag ? "지독하게" : "가볍게"} 모드로 맡았어요!`);
+        toast(e ? `${v.name}, 수정해서 저장했어요!` : `${v.name}, ${Array.from(selCh).length}가지 알림 방식으로 맡았어요!`);
       });
       const card = (nag, m, bg, t, sub) => {
-        const b = btn("tile wide " + m, () => { v.nag = nag; renderMode(); },
+        const b = btn("tile wide " + m, () => {
+          v.nag = nag;
+          v.nag_style = nag ? "devil" : "gentle";
+          v.channels = DEFAULT_CHANNELS(nag);
+          renderMode();
+        },
           clock(m, "", Boolean(!calm && nag)),
           h("span", {}, t, h("small", {}, sub)));
         b.style.background = bg;
@@ -1125,12 +1548,34 @@ function add(e) {
         if (Boolean(v.nag) === nag) b.style.outline = "4px solid #2a1019";
         return b;
       };
+      const presetRow = h("div", { className:"al-presets" }, NAG_STYLES.map(s =>
+        btn("al-preset" + (v.nag_style === s.id ? " on" : ""), () => {
+          v.nag_style = s.id;
+          v.nag = Boolean(s.nag);
+          v.channels = [...s.channels];
+          renderMode();
+        }, s.name, h("small", {}, s.sub))));
+      const chGrid = h("div", { className:"al-grid" }, ALERT_CHANNELS.map(c => {
+        const on = selCh.has(c.id);
+        return btn("al-chip" + (on ? " on" : ""), () => {
+          if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
+          else selCh.add(c.id);
+          v.channels = Array.from(selCh);
+          renderMode();
+        }, h("span", { className:"ico" }, c.ico), c.name);
+      }));
       const ok = btn("go", save, e ? "이대로 수정하기" : (v.nag ? "소악마에게 맡기기" : "이대로 맡기기"));
       page(calm ? "calm" : isDev ? "ring" : "doubt", 4, 4, date,
         calm ? "언제부터 알려 드릴까요?" : (isDev ? "저요? 저는 고작 AI지만 까먹으면 가만 안 둬요." : "저 얼마나 귀찮게 해도 돼요?"),
         preview,
         card(false, calm ? "calm" : "sleep", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
         card(true, calm ? "calm" : "ring", calm ? "#26383a" : "#c81e3f", calm ? "3일 전부터" : "지독하게", calm ? "3일 전, 하루 전, 당일" : "소악마 변신, 7일 전부터 계속"),
+        h("div", { className:"al-sec" },
+          h("p", { className:"al-sec-title" }, "창의적인 알림 루틴"),
+          presetRow,
+          h("div", { className:"al-timeline" }, h("b", {}, `${st.name}: `), st.timeline),
+          h("p", { className:"al-sec-title" }, "알림 받을 채널 (복수 선택)"),
+          chGrid),
         foot(ok));
       flow.classList.toggle("flow-devil", isDev);
     };
