@@ -1356,12 +1356,58 @@ function mealWizard(e, backFn, onPick) {
     qInput.addEventListener("input", () => { state.q = qInput.value; renderRes(); });
     renderRes();
 
+    const liveBox = h("div", { style:"margin-top:10px" });
+    const liveBtn = btn("", async () => {
+      liveBtn.disabled = true;
+      liveBtn.textContent = "검색 중…";
+      liveBox.replaceChildren(h("p", { className:"gift-meta" }, "실시간 지도에서 식당을 찾고 있어요…"));
+      try {
+        const res = await fetch("api/meals/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: state.q.trim(), cat: state.cat === "all" ? "" : state.cat })
+        });
+        const data = await res.json();
+        const places = Array.isArray(data.places) ? data.places : [];
+        if (!places.length) {
+          liveBox.replaceChildren(h("p", { className:"gift-meta" }, "실시간 검색 결과가 없어요. 아래 기본 추천이나 피클에게 부탁해 보세요."));
+        } else {
+          liveBox.replaceChildren(
+            h("p", { className:"pick-hint" }, `실시간 지도 검색 ${places.length}곳${data.cached ? " (캐시)" : ""}, 누르면 바로 담겨요.`),
+            ...places.map(pl => {
+              const m = GIFT_META.exp;
+              const thumb = h("span", { className:"gift-thumb", style:`background:${m.bg}` },
+                h("img", { className:"thumb-img", src:m.img, alt:"", loading:"lazy" }));
+              const rateTxt = pl.rating ? `⭐ ${pl.rating}${pl.rating_count ? ` (${pl.rating_count})` : ""}` : pl.source;
+              const info = h("span", { className:"gift-info" },
+                h("b", {}, pl.name),
+                h("span", { className:"g-price" }, `${pl.area}${pl.price ? " · " + pl.price : ""}  (${rateTxt})`),
+                h("small", {}, pl.address || pl.category || ""));
+              const pickLabel = pl.price ? `${pl.name} (${pl.price})` : pl.name;
+              const card = btn("gift-card with-thumb", () => onPick(pickLabel), thumb, info);
+              const row = h("div", { className:"brand-row" },
+                brandPill("catch", true, pickLabel),
+                brandPill("tabling", true, pickLabel),
+                pl.maps_url ? h("a", { className:"brand-pill", href:pl.maps_url }, "지도 보기") : null);
+              return h("div", { className:"gift-wrap" }, card, row);
+            }));
+        }
+      } catch {
+        liveBox.replaceChildren(h("p", { className:"gift-meta" }, "지금은 실시간 검색을 열 수 없어 아래 추천 목록을 보여 드려요."));
+      } finally {
+        liveBtn.disabled = false;
+        liveBtn.textContent = "🔍 실시간 식당 검색";
+      }
+    }, "🔍 실시간 식당 검색");
+
     page("wake", 1, 2, backFn, "어디서 먹을까요? 대략 적으면 골라 드려요!",
       qInput,
       catBox,
       budBox,
+      liveBox,
       resBox,
       h("div", { className:"gift-actions" },
+        liveBtn,
         btn("", () => onPick(state.q.trim() || "근처 맛집 식사"), "입력한 말로 바로 적기")));
   };
   drawMeal();
