@@ -108,9 +108,9 @@ dialog { border:0; padding:0; color:var(--text); background:var(--paper); max-wi
 .save-sub-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:8px; margin-top:12px; }
 .save-sub-btn { min-height:44px; padding:10px 12px; border-radius:14px; background:var(--soft); color:var(--fg); font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:5px; }
 .save-sub-btn:active { transform:scale(.97); }
-.save-foot { display:flex; flex-direction:column; gap:8px; }
-.save-foot .big-pickle-btn { margin-top:0; }
-.save-foot .save-quiet { width:100%; min-height:46px; border-radius:14px; background:var(--soft); color:var(--fg); font-size:15px; font-weight:700; }
+.save-foot { display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:8px; align-items:stretch; }
+.save-foot .big-pickle-btn { margin-top:0; min-height:52px; padding:12px 10px; font-size:14.5px; border-radius:16px; }
+.save-foot .save-quiet { width:100%; min-height:52px; border-radius:16px; background:var(--soft); color:var(--fg); font-size:14.5px; font-weight:700; }
 .save-foot .save-quiet:disabled { opacity:.45; }
 .save-foot .save-quiet.ready { background:#2a1a22; color:#fff; }
 .flow-devil .foot .go.ready { background:#c81e3f; box-shadow:0 8px 20px rgba(200,30,63,.30); }
@@ -352,18 +352,18 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 <dialog id="flow"></dialog>
 <dialog id="sheet"></dialog>
 <div id="prompt-hub" hidden>
-  <a id="p-cal" href="prompt:애플, 구글 캘린더와 연락처에서 기념일 후보를 읽어 cal:candidates에 넣어 줘. 미연동이면 안내해 줘.">캘린더</a>
-  <a id="p-naver" href="prompt:앙라미 선물 후보를 네이버스토어에서 찾아 줘. 미연동이면 연결 안내해 줘.">네이버스토어</a>
-  <a id="p-coupang" href="prompt:앙라미 선물 후보를 쿠팡에서 찾아 줘. 미연동이면 연결 안내해 줘.">쿠팡</a>
-  <a id="p-catchtable" href="prompt:앙라미 식당 후보를 캐치테이블에서 찾아 줘. 미연동이면 연결 안내해 줘.">캐치테이블</a>
-  <a id="p-tabling" href="prompt:앙라미 식당 후보를 테이블링에서 찾아 줘. 미연동이면 연결 안내해 줘.">테이블링</a>
-  <a id="p-sms" href="prompt:앙라미 문자메시지 초안을 써 줘. 대신 보내지 말고 미연동이면 안내해 줘.">문자메시지</a>
-  <a id="p-alarm" href="prompt:앙라미에서 고른 알림 방식(메일, 문자, 전화, 알람 등)대로 세팅해 줘. 미연동이면 안내해 줘."></a>
-  <a id="p-alarm-custom" href="prompt:앙라미에서 내가 적은 방식으로 창의적인 알람 루틴을 같이 설계해 줘. 먼저 내 아이디어부터 봐 줘."></a>
-  <a id="p-gift-custom" href="prompt:앙라미에서 내가 적은 조건으로 창의적인 선물을 피클이랑 같이 골라 줘. 후보부터 보여 줘."></a>
-  <a id="p-card-img" href="prompt:앙라미 카드 보내기에서 고른 문구로 기념일 이미지 카드를 만들어 줘. 시안부터 보여 줘."></a>
-  <a id="p-card-vid" href="prompt:앙라미 카드 보내기에서 고른 문구로 기념일 짧은 영상 카드를 만들어 줘. 먼저 내용 확인해 줘."></a>
-  <a id="p-trip" href="prompt:앙라미에서 고른 여행 코스와 예산으로 숙소와 일정 후보를 찾아 줘. 미연동이면 안내해 줘."></a>
+  <a id="p-cal" href="prompt:앙라미 캘린더·연락처에서 생일·기념일을 읽어 cal:candidates에 바로 채워 줘. 미연동이면 알려 줘.">캘린더</a>
+  <a id="p-naver" href="prompt:앙라미 req:latest의 선물을 네이버스토어에서 바로 찾아 최저가·링크를 정리해 줘. 미연동이면 알려 줘.">네이버스토어</a>
+  <a id="p-coupang" href="prompt:앙라미 req:latest의 선물을 쿠팡에서 바로 찾아 배송일·가격을 정리해 줘. 미연동이면 알려 줘.">쿠팡</a>
+  <a id="p-catchtable" href="prompt:앙라미 req:latest의 식당을 캐치테이블에서 바로 확인해 예약 가능 시간·가격을 알려 줘.">캐치테이블</a>
+  <a id="p-tabling" href="prompt:앙라미 req:latest의 식당을 테이블링에서 바로 확인해 웨이팅·예약 가능 여부를 알려 줘.">테이블링</a>
+  <a id="p-sms" href="prompt:앙라미 req:latest의 문구와 관계에 맞춰 바로 보낼 문자 초안만 작성해 줘. 발송은 하지 마.">문자메시지</a>
+  <a id="p-alarm" href="prompt:앙라미 req:latest와 evt:*대로 알림 루틴·채널 예약 작업을 바로 세팅해 줘. 미연동은 알려 줘."></a>
+  <a id="p-alarm-custom" href="prompt:앙라미 req:latest의 조건으로 알림 루틴을 바로 설계·적용해 줘."></a>
+  <a id="p-gift-custom" href="prompt:앙라미 req:latest의 대상·예산·품목으로 구매·예약 후보 3개를 바로 비교 정리해 줘."></a>
+  <a id="p-card-img" href="prompt:앙라미 req:latest의 문구·대상에 맞춰 기념일 이미지 카드를 바로 제작해 보여 줘."></a>
+  <a id="p-card-vid" href="prompt:앙라미 req:latest의 문구·대상에 맞춰 기념일 짧은 영상 카드를 바로 제작해 보여 줘."></a>
+  <a id="p-trip" href="prompt:앙라미 req:latest의 여행 코스·예산으로 숙소·일정 후보 3개를 바로 비교 정리해 줘."></a>
 </div>
 <div id="toast" role="alert" popover="manual"></div>
 <script>
@@ -680,6 +680,7 @@ async function call(path, data) {
 async function act(path, data, then) { if (await call(path, data)) { sheet.close(); flow.close(); then && then(); draw(); return true; } return false; }
 
 /* ── 자명종 ── */
+const stripPrice = s => String(s || "").replace(/\s*\([^)]*(?:원|만원|만\s*원|₩|~)[^)]*\)\s*$/g, "").trim();
 const dn = n => n === 0 ? "오늘" : n < 0 ? "어제" : "D-" + n;
 function mood(e) {
   if (!e) return "wake";
@@ -765,7 +766,7 @@ function stage(e) {
     acts = [h("div", { className:"pair" }, nx ? btn("go", () => show(nx.id), `다음은 ${nx.label}`) : btn("go", () => add(), "또 맡기기"), named(more()))];
   }
   else if (e.pick) {
-    acts = [btn("ticket", () => plan(e, e.pick), pic(e.pick), h("span", {}, e.words)), h("div", { className:"pair" }, slider(e), named(more()))];
+    acts = [btn("ticket", () => plan(e, e.pick), pic(e.pick), h("span", {}, stripPrice(e.words))), h("div", { className:"pair" }, slider(e), named(more()))];
   } else acts = [h("div", { className:"pair" }, btn("go", () => plan(e), e.kind === "memorial" ? "어떻게 보낼지 정하기" : e.days > 7 ? "미리 정해 두기" : "뭐 할지 정하기"), named(more()))];
   return h("section", { className:"stage " + (e ? m + (isDev ? " devil" : "") : "hello solo") }, bubble, body, h("h1", { className:"who" }, e ? e.label : "앙라미"),
     e ? h("p", { className:"when" }, dateText(e)) : null,
@@ -800,7 +801,7 @@ function party() {
 }
 function row(e) {
   const k = KINDS.find(x => x[0] === e.kind), off = e.status !== "open";
-  const sub = e.status === "done" ? "챙겼어요" : e.status === "skipped" ? "이번엔 패스" : e.pick ? e.words : dateText(e).replace(/ .요일/, "").split("   ").slice(0, 2).join("   ");
+  const sub = e.status === "done" ? "챙겼어요" : e.status === "skipped" ? "이번엔 패스" : e.pick ? stripPrice(e.words) : dateText(e).replace(/ .요일/, "").split("   ").slice(0, 2).join("   ");
   const disc = h("span", { className:"disc" }, pic(e.kind)); disc.style.background = k[2];
   return btn("day" + (off ? " off" : ""), () => show(e.id), disc,
     h("span", { className:"txt" }, h("b", {}, e.label), h("small", {}, sub)), h("span", { className:"n" }, off ? "끝" : dn(e.days)));
@@ -1672,12 +1673,12 @@ function plan(e, chosen) {
     const extraBtn = !calm && pick === "gift" ? btn("save-sub-btn", openGiftFinder, "🔄 다른 선물") : null;
     const subRow = (wrapBtn || extraBtn) ? h("div", { className:"save-sub-row" }, wrapBtn, extraBtn) : null;
     const pMap = { gift:"p-naver", meal:"p-catchtable", trip:"p-trip", card:"p-card-img", message:"p-sms", call:"p-sms" };
-    const bigAct = !calm && pMap[pick] ? promptBtn("big-pickle-btn", pMap[pick], "🚀 피클과 바로 예약·실행하기", "", () => ({
+    const bigAct = !calm && pMap[pick] ? promptBtn("big-pickle-btn", pMap[pick], "🚀 피클과 바로 실행", "", () => ({
       source: "plan_exec", event_label: e.label, pick, text: box.value.trim()
     })) : null;
     ok.className = "save-quiet" + (box.value.trim() ? " ready" : "");
     const saveCard = h("div", { className:"save-card" }, box, guide);
-    const saveFoot = h("div", { className:"save-foot" }, bigAct, ok);
+    const saveFoot = h("div", { className:"save-foot" }, ok, bigAct);
     page(calm ? "calm" : dodge ? "doubt" : "hello", 2, 2, first, dodge ? "제가 대신 고를 순 없죠! 제일 가벼운 ‘연락 한 줄’로 열어 뒀어요. 아래 탭에서 골라도 좋아요." : calm ? "어떻게 보낼지 적어 주세요." : HINT[pick][0],
       saveCard,
       (!calm && (pick === "message" || pick === "call")) ? h("div", { style:"margin-top:12px" }, tabsEl, chipsEl) : null,
