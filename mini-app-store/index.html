@@ -1613,7 +1613,7 @@ function plan(e, chosen) {
   const openCardMaker = () => cardMaker(e, first, pickedText => second("card", pickedText, false));
   const first = () => page(calm ? "calm" : "wake", 1, 2, null, calm ? "어떻게 보낼까요?" : `${e.label}, 어떤 쪽이 좋아요?`,
     e.options.length ? h("div", { style:"margin-bottom:16px" }, h("p", { className:"group" }, "피클이 찾아 둔 후보"), e.options.map(o => btn("idea", () => second(o.pick, o.title), o.title))) : null,
-    h("div", { className:"tiles" }, picks(e).map(p => tile(p, () => p[0] === "gift" ? openGiftFinder() : p[0] === "meal" ? openMealFinder() : p[0] === "trip" ? openTripFinder() : p[0] === "card" ? openCardMaker() : second(p[0])))),
+    h("div", { className:"tiles" }, picks(e).map(p => { const t = tile(p, () => p[0] === "gift" ? openGiftFinder() : p[0] === "meal" ? openMealFinder() : p[0] === "trip" ? openTripFinder() : p[0] === "card" ? openCardMaker() : second(p[0])); t.setAttribute("data-pick", p[0]); return t; })),
     calm ? null : btn("link", () => second("message", "", true), "아직 모르겠어요, 대신 골라 주면 안 돼요?"));
   const second = (pick, preset = e.pick === pick ? e.words : "", dodge) => {
     const box = h("textarea", { className:"big", rows:4, maxLength:200, value:preset, placeholder:calm ? "적어 두면 그날 보여 드려요" : HINT[pick][1], "aria-label":"내 말로 한 줄" });
