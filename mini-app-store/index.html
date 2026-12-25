@@ -186,6 +186,14 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 .app-chip.primary { background:#2a1a22; color:#fff; border-color:#2a1a22; }
 .app-group-label { font-size:12.5px; font-weight:700; color:var(--sub); margin:12px 2px 4px; }
 
+
+/* 지독하게 선택 즉시 소악마 변신 */
+#flow { transition: background-color .25s ease, color .25s ease; }
+#flow.flow-devil { background: linear-gradient(180deg, #ff5f7a 0%, #ffd5dc 36%, var(--paper) 100%); }
+#flow.flow-devil .flow-mascot { animation: devilPop .38s cubic-bezier(.22,1.6,.36,1) both; }
+#flow.flow-devil h2, #flow.flow-devil .who { color: #2a1019; }
+@keyframes devilPop { 0% { transform: scale(.72) rotate(-8deg); } 60% { transform: scale(1.12) rotate(4deg); } 100% { transform: scale(1) rotate(0deg); } }
+
 </style>
 </head>
 <body>
@@ -546,6 +554,7 @@ sheet.addEventListener("click", ev => { if (ev.target === sheet) sheet.close(); 
 
 /* ── 질문 화면 ── */
 function page(who, step, total, back, ask, ...kids) {
+  if (flow && flow.classList) flow.classList.remove("flow-devil");
   const bar = h("i"); bar.style.width = step / total * 100 + "%";
   const b = btn("", back || (() => flow.close()), line(back ? "M15 5l-7 7 7 7" : "M6 6l12 12M18 6 6 18")); b.setAttribute("aria-label", back ? "이전" : "닫기");
   flow.replaceChildren(h("div", { className:"page" }, h("div", { className:"nav" }, b, h("div", { className:"prog" }, bar)), h("div", { className:"talk" + (who === "calm" ? " night" : "") }, clock(who), h("h2", { className:"ask" }, ask)), ...kids.filter(Boolean)));
@@ -920,9 +929,11 @@ function add(e) {
     if (v.nag === null || v.nag === undefined) v.nag = false;
     const renderMode = () => {
       const isDev = Boolean(!calm && v.nag);
+      flow.classList.toggle("flow-devil", isDev);
       const preview = h("div", { className:"flow-mascot" }, clock(calm ? "calm" : isDev ? "ring" : "sleep", isDev ? "!!" : "ZZ", isDev));
       const save = () => act(e ? "events/update" : "events", { ...v, nag: Boolean(v.nag) }, () => {
         if (S && S.id) at = S.id;
+        flow.classList.remove("flow-devil");
         poke = 0;
         scrollTo(0, 0);
         party();
@@ -945,6 +956,7 @@ function add(e) {
         card(false, calm ? "calm" : "sleep", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
         card(true, calm ? "calm" : "ring", calm ? "#26383a" : "#c81e3f", calm ? "3일 전부터" : "지독하게", calm ? "3일 전, 하루 전, 당일" : "소악마 변신, 7일 전부터 계속"),
         foot(ok));
+      flow.classList.toggle("flow-devil", isDev);
     };
     renderMode();
   };
