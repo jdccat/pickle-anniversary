@@ -101,6 +101,18 @@ dialog { border:0; padding:0; color:var(--text); background:var(--paper); max-wi
 .big-pickle-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:56px; padding:14px 18px; border-radius:18px; background:#ff5a36; color:#fff !important; font-size:16.5px; font-weight:800; text-decoration:none; letter-spacing:-.01em; box-shadow:0 10px 22px rgba(255,90,54,.28); margin-top:10px; box-sizing:border-box; transition:transform .12s ease; }
 .big-pickle-btn:active { transform:scale(.97); }
 .flow-devil .big-pickle-btn { background:#c81e3f; box-shadow:0 10px 22px rgba(200,30,63,.28); }
+.save-card { background:var(--soft); border-radius:22px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+.save-card .big { background:var(--bg); border:1px solid rgba(42,26,34,.08); border-radius:16px; padding:14px; }
+.save-card .next-hint { margin:0; font-size:13px; color:var(--sub); }
+.save-card .next-hint.on { color:#d94826; font-weight:700; }
+.save-sub-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:8px; margin-top:12px; }
+.save-sub-btn { min-height:44px; padding:10px 12px; border-radius:14px; background:var(--soft); color:var(--fg); font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:5px; }
+.save-sub-btn:active { transform:scale(.97); }
+.save-foot { display:flex; flex-direction:column; gap:8px; }
+.save-foot .big-pickle-btn { margin-top:0; }
+.save-foot .save-quiet { width:100%; min-height:46px; border-radius:14px; background:var(--soft); color:var(--fg); font-size:15px; font-weight:700; }
+.save-foot .save-quiet:disabled { opacity:.45; }
+.save-foot .save-quiet.ready { background:#2a1a22; color:#fff; }
 .flow-devil .foot .go.ready { background:#c81e3f; box-shadow:0 8px 20px rgba(200,30,63,.30); }
 .next-hint { margin:10px 2px 0; font-size:13px; font-weight:700; color:var(--sub); min-height:18px; }
 .next-hint.on { color:#d94122; }
@@ -1656,20 +1668,21 @@ function plan(e, chosen) {
         }, line)));
     };
     drawMsgs();
-    const wrapBtn = calm ? null : btn("link", () => wrapPreview(e, box.value, () => second(pick, box.value, dodge), pick), "포장해서 공유 준비하기");
-    const extraBtn = !calm && pick === "gift" ? btn("link", openGiftFinder, "다른 선물 고르기") : null;
+    const wrapBtn = calm ? null : btn("save-sub-btn", () => wrapPreview(e, box.value, () => second(pick, box.value, dodge), pick), "🎁 포장 미리보기");
+    const extraBtn = !calm && pick === "gift" ? btn("save-sub-btn", openGiftFinder, "🔄 다른 선물") : null;
+    const subRow = (wrapBtn || extraBtn) ? h("div", { className:"save-sub-row" }, wrapBtn, extraBtn) : null;
     const pMap = { gift:"p-naver", meal:"p-catchtable", trip:"p-trip", card:"p-card-img", message:"p-sms", call:"p-sms" };
     const bigAct = !calm && pMap[pick] ? promptBtn("big-pickle-btn", pMap[pick], "🚀 피클과 바로 예약·실행하기", "", () => ({
       source: "plan_exec", event_label: e.label, pick, text: box.value.trim()
     })) : null;
+    ok.className = "save-quiet" + (box.value.trim() ? " ready" : "");
+    const saveCard = h("div", { className:"save-card" }, box, guide);
+    const saveFoot = h("div", { className:"save-foot" }, bigAct, ok);
     page(calm ? "calm" : dodge ? "doubt" : "hello", 2, 2, first, dodge ? "제가 대신 고를 순 없죠! 제일 가벼운 ‘연락 한 줄’로 열어 뒀어요. 아래 탭에서 골라도 좋아요." : calm ? "어떻게 보낼지 적어 주세요." : HINT[pick][0],
-      box,
-      guide,
-      (!calm && (pick === "message" || pick === "call")) ? h("div", {}, tabsEl, chipsEl) : null,
-      bigAct,
-      wrapBtn,
-      extraBtn,
-      foot(ok));
+      saveCard,
+      (!calm && (pick === "message" || pick === "call")) ? h("div", { style:"margin-top:12px" }, tabsEl, chipsEl) : null,
+      subRow,
+      foot(saveFoot));
   };
   chosen ? second(chosen) : first();
 }
@@ -1888,7 +1901,7 @@ function add(e) {
         b.style.background = bg;
         b.style.color = "#fff";
         b.setAttribute("aria-pressed", String(Boolean(v.nag) === nag));
-        if (Boolean(v.nag) === nag) b.style.outline = "4px solid #2a1019";
+        if (Boolean(v.nag) === nag) b.style.boxShadow = "0 0 0 3px #2a1019, 0 8px 20px rgba(42,16,25,.18)";
         return b;
       };
       const detailToggle = btn("fold-btn", () => { showDetail = !showDetail; renderMode(); },
@@ -1921,7 +1934,7 @@ function add(e) {
       page(calm ? "calm" : isDev ? "ring" : "doubt", 4, 4, date,
         calm ? "언제부터 알려 드릴까요?" : (isDev ? "악라미 등장! 고작 AI지만 까먹으면 가만 안 둬요." : "앙라미가 얼마나 귀찮게 해도 돼요?"),
         preview,
-        card(false, calm ? "calm" : "sleep", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
+        card(false, calm ? "calm" : "hello", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
         card(true, calm ? "calm" : "ring", calm ? "#26383a" : "#c81e3f", calm ? "3일 전부터" : "지독하게", calm ? "3일 전, 하루 전, 당일" : "악라미 변신, 7일 전부터 계속"),
         detailToggle,
         detailBox,
