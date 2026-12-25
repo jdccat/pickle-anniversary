@@ -153,7 +153,13 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
 
 /* 지독하게(소악마) 모드 변신 */
-.stage.devil { --bg: color-mix(in srgb, var(--bg, #ffd54a) 78%, #ff5a7a 22%); }
+.stage.devil { --bg: #ff6b7d; --fg: #2a1019; --btn: #2a1019; --btn-fg: #fff5f7; }
+.devil-body { filter: hue-rotate(-24deg) saturate(1.28) contrast(1.06); }
+.devil-face { animation: devilWiggle 2.2s ease-in-out infinite; transform-origin: 150px 145px; }
+@keyframes devilWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); } }
+.flow-mascot { display:flex; justify-content:center; margin:0 auto 6px; }
+.flow-mascot svg { width:126px; height:126px; }
+.tile.wide svg { width:56px; height:56px; flex:none; }
 .stage.devil::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 50% 42%, rgba(255,64,96,.20) 0%, rgba(255,64,96,0) 62%); }
 .devil-horns, .devil-tail { transform-box:fill-box; }
 .devil-horns { transform-origin:50% 90%; animation:hornPop .45s cubic-bezier(.22,1.5,.36,1) both; filter:drop-shadow(0 3px 4px rgba(130,10,36,.28)); }
@@ -334,7 +340,7 @@ function localCall(path, data) {
       contact_note: String(data.contact_note || "").slice(0, 80),
       turn: { status:"open", pick:null, words:"", options:[], snooze:null }
     });
-    return buildState();
+    return Object.assign(buildState(), { id });
   }
   const evs = readAllEvents();
   const target = data && data.id ? evs.find(x => x.id === data.id) : null;
@@ -351,7 +357,7 @@ function localCall(path, data) {
     if (data.relation !== undefined) target.relation = data.relation;
     if (data.contact_note !== undefined) target.contact_note = String(data.contact_note || "").slice(0, 80);
     writeEvent(target);
-    return buildState();
+    return Object.assign(buildState(), { id: target.id });
   }
   if (path === "plan") {
     target.turn = Object.assign({}, target.turn, { pick: data.pick || null, words: String(data.words || "").slice(0, 200) });
@@ -411,9 +417,12 @@ function mood(e) {
 function clock(m, label = "", devil = false) {
   const size = label.length > 4 ? 40 : label.length > 3 ? 48 : 56;
   const num = label && `<text class="num" x="150" y="${(m === "calm" ? 224 : m === "sleep" ? 230 : 226) + size * .32}" font-size="${m === "calm" ? size * .8 : size}">${label}</text>`;
-  const horns = devil && m !== "calm" ? `<g class="devil-horns"><path d="M88 88 C60 32, 92 14, 118 68 Z" fill="#c81e3f" stroke="#2a1a22" stroke-width="6" stroke-linejoin="round"/><path d="M92 72 C78 44, 90 36, 103 58 Z" fill="#ff9eb5" opacity=".78"/><ellipse cx="89" cy="40" rx="4" ry="7" fill="#fff" opacity=".65" transform="rotate(-18 89 40)"/><path d="M212 88 C240 32, 208 14, 182 68 Z" fill="#c81e3f" stroke="#2a1a22" stroke-width="6" stroke-linejoin="round"/><path d="M208 72 C222 44, 210 36, 197 58 Z" fill="#ff9eb5" opacity=".78"/><ellipse cx="211" cy="40" rx="4" ry="7" fill="#fff" opacity=".65" transform="rotate(18 211 40)"/></g>` : "";
-  const tail = devil && m !== "calm" ? `<g class="devil-tail"><path d="M226 214 C272 226, 286 184, 266 158" fill="none" stroke="#d92b4b" stroke-width="11" stroke-linecap="round"/><path d="M226 214 C272 226, 286 184, 266 158" fill="none" stroke="#2a1a22" stroke-width="4" stroke-linecap="round" opacity=".28"/><path d="M266 158 L254 146 L278 144 Z" fill="#d92b4b" stroke="#2a1a22" stroke-width="4" stroke-linejoin="round"/></g>` : "";
-  return svg(`<g class="c">${tail}<image href="${IMG[m]}" width="300" height="300"/>${horns}${num || ""}</g>`, "0 6 300 284");
+  const isDev = Boolean(devil && m !== "calm");
+  const horns = isDev ? `<g class="devil-horns"><path d="M86 92 C54 28, 92 10, 120 68 Z" fill="#b8163a" stroke="#2a1019" stroke-width="6" stroke-linejoin="round"/><path d="M90 74 C74 44, 88 34, 102 58 Z" fill="#ff9eb5" opacity=".82"/><ellipse cx="86" cy="38" rx="4.5" ry="8" fill="#fff" opacity=".72" transform="rotate(-18 86 38)"/><path d="M214 92 C246 28, 208 10, 180 68 Z" fill="#b8163a" stroke="#2a1019" stroke-width="6" stroke-linejoin="round"/><path d="M210 74 C226 44, 212 34, 198 58 Z" fill="#ff9eb5" opacity=".82"/><ellipse cx="214" cy="38" rx="4.5" ry="8" fill="#fff" opacity=".72" transform="rotate(18 214 38)"/></g>` : "";
+  const face = isDev ? `<g class="devil-face"><path d="M108 128 L138 142" stroke="#2a1019" stroke-width="7" stroke-linecap="round"/><path d="M192 128 L162 142" stroke="#2a1019" stroke-width="7" stroke-linecap="round"/><path d="M132 178 Q150 192 168 176" fill="none" stroke="#2a1019" stroke-width="5" stroke-linecap="round"/><path d="M161 180 L165 189 L169 178 Z" fill="#fff" stroke="#2a1019" stroke-width="2" stroke-linejoin="round"/></g>` : "";
+  const tail = isDev ? `<g class="devil-tail"><path d="M222 212 C276 228, 294 180, 268 148" fill="none" stroke="#b8163a" stroke-width="12" stroke-linecap="round"/><path d="M222 212 C276 228, 294 180, 268 148" fill="none" stroke="#2a1019" stroke-width="4" stroke-linecap="round" opacity=".28"/><path d="M268 148 L252 134 L282 132 Z" fill="#b8163a" stroke="#2a1019" stroke-width="4.5" stroke-linejoin="round"/></g>` : "";
+  const bodyCls = isDev ? " class="devil-body"" : "";
+  return svg(`<g class="c">${tail}<image href="${IMG[m]}" width="300" height="300"${bodyCls}/>${horns}${face}${num || ""}</g>`, "0 0 300 300");
 }
 
 /* ── 하는 말 ── */
@@ -894,11 +903,36 @@ function add(e) {
   };
   const mode = () => {
     const calm = v.kind === "memorial";
-    const save = nag => act(e ? "events/update" : "events", { ...v, nag }, () => { at = S.id; poke = 0; scrollTo(0, 0); });
-    const card = (nag, m, bg, t, s) => { const b = btn("tile wide " + m, () => save(nag), clock(m), h("span", {}, t, h("small", {}, s))); b.style.background = bg; if (m !== "ring") b.style.color = "#fff"; if (e) b.setAttribute("aria-pressed", String(v.nag === nag)); return b; };
-    page(calm ? "calm" : "doubt", 4, 4, date, calm ? "언제부터 알려 드릴까요?" : "저 얼마나 귀찮게 해도 돼요?",
-      card(false, calm ? "calm" : "sleep", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
-      card(true, calm ? "calm" : "ring", calm ? "#26383a" : "#ff9a3d", calm ? "3일 전부터" : "지독하게", calm ? "3일 전, 하루 전, 당일" : "7일 전부터 다음 날까지 계속"));
+    if (v.nag === null || v.nag === undefined) v.nag = false;
+    const renderMode = () => {
+      const isDev = Boolean(!calm && v.nag);
+      const preview = h("div", { className:"flow-mascot" }, clock(calm ? "calm" : isDev ? "ring" : "sleep", isDev ? "!!" : "ZZ", isDev));
+      const save = () => act(e ? "events/update" : "events", { ...v, nag: Boolean(v.nag) }, () => {
+        if (S && S.id) at = S.id;
+        poke = 0;
+        scrollTo(0, 0);
+        party();
+        toast(e ? `${v.name}, 수정해서 저장했어요!` : `${v.name}, ${v.nag ? "지독하게" : "가볍게"} 모드로 맡았어요!`);
+      });
+      const card = (nag, m, bg, t, sub) => {
+        const b = btn("tile wide " + m, () => { v.nag = nag; renderMode(); },
+          clock(m, "", Boolean(!calm && nag)),
+          h("span", {}, t, h("small", {}, sub)));
+        b.style.background = bg;
+        b.style.color = "#fff";
+        b.setAttribute("aria-pressed", String(Boolean(v.nag) === nag));
+        if (Boolean(v.nag) === nag) b.style.outline = "4px solid #2a1019";
+        return b;
+      };
+      const ok = btn("go", save, e ? "이대로 수정하기" : (v.nag ? "소악마에게 맡기기" : "이대로 맡기기"));
+      page(calm ? "calm" : isDev ? "ring" : "doubt", 4, 4, date,
+        calm ? "언제부터 알려 드릴까요?" : (isDev ? "좋아요, 까먹으면 가만 안 둬요." : "저 얼마나 귀찮게 해도 돼요?"),
+        preview,
+        card(false, calm ? "calm" : "sleep", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
+        card(true, calm ? "calm" : "ring", calm ? "#26383a" : "#c81e3f", calm ? "3일 전부터" : "지독하게", calm ? "3일 전, 하루 전, 당일" : "소악마 변신, 7일 전부터 계속"),
+        foot(ok));
+    };
+    renderMode();
   };
   kind();
 }
