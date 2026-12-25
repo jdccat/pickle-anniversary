@@ -119,6 +119,39 @@ dialog { border:0; padding:0; color:var(--text); background:var(--paper); max-wi
 .cal-btn { height:44px; padding:0 13px; border-radius:22px; background:var(--soft); color:var(--text); font-weight:700; font-size:14px; display:flex; align-items:center; gap:5px; white-space:nowrap; }
 .cal-btn svg { width:17px; height:17px; }
 .bar-acts { display:flex; align-items:center; gap:8px; }
+.settings-btn { width:44px; height:44px; border-radius:22px; background:var(--soft); color:var(--text); display:grid; place-items:center; flex:none; }
+.settings-btn svg { width:20px; height:20px; }
+.fold-btn { width:100%; min-height:46px; margin-top:12px; padding:0 14px; border-radius:16px; background:var(--soft); color:var(--dim); font-size:14px; font-weight:700; display:flex; align-items:center; justify-content:space-between; }
+.fold-btn small { font-size:12.5px; font-weight:600; color:var(--sub); }
+.ms-preview { margin-top:10px; padding:10px 13px; border-radius:14px; background:var(--soft); font-size:13.5px; font-weight:700; color:var(--text); text-align:center; }
+.req-tag { color:#c81e3f; font-size:12.5px; font-weight:800; margin-left:4px; }
+.alarm-pill { display:inline-flex; align-items:center; gap:6px; margin:8px auto 0; padding:6px 13px; border-radius:999px; background:rgba(255,255,255,.76); color:#2a1a22; border:1px solid rgba(42,26,34,.12); font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.1; }
+.alarm-pill:active { transform:scale(.97); }
+.stage.devil .alarm-pill { background:rgba(42,16,25,.88); color:#fff5f7; border-color:transparent; }
+
+/* 캐릭터 다양한 대기 행동 애니메이션 (앙라미 / 악라미) */
+.beh-ang-bounce .c { animation: angBounce 2.2s ease-in-out infinite; transform-origin: 50% 88%; }
+.beh-ang-sway .c { animation: angSway 2.8s ease-in-out infinite; transform-origin: 50% 90%; }
+.beh-ang-float .c { animation: angFloat 3.0s ease-in-out infinite; transform-origin: 50% 50%; }
+.beh-ang-peek .c { animation: angPeek 3.4s ease-in-out infinite; transform-origin: 50% 88%; }
+.beh-ang-nod .c { animation: angNod 2.5s ease-in-out infinite; transform-origin: 50% 82%; }
+.beh-ang-hop .c { animation: angHop 2.4s cubic-bezier(.3,1.2,.4,1) infinite; transform-origin: 50% 92%; }
+.beh-ak-stomp .c { animation: akStomp 1.3s ease-in-out infinite; transform-origin: 50% 92%; }
+.beh-ak-shake .c { animation: akShake 1.8s ease-in-out infinite; transform-origin: 50% 55%; }
+.beh-ak-glare .c { animation: akGlare 2.6s ease-in-out infinite; transform-origin: 50% 75%; }
+.beh-ak-hop .c { animation: akHop 1.5s cubic-bezier(.25,1.4,.4,1) infinite; transform-origin: 50% 92%; }
+.beh-ak-tilt .c { animation: akTilt 2.2s ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes angBounce { 0%,100%{transform:translateY(0) scale(1,1)} 40%{transform:translateY(-10px) scale(.97,1.03)} 60%{transform:translateY(0) scale(1.03,.96)} }
+@keyframes angSway { 0%,100%{transform:rotate(-4deg)} 50%{transform:rotate(4deg)} }
+@keyframes angFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes angPeek { 0%,100%{transform:rotate(0) translateX(0)} 30%{transform:rotate(-7deg) translateX(-6px)} 70%{transform:rotate(7deg) translateX(6px)} }
+@keyframes angNod { 0%,100%{transform:rotate(0) translateY(0)} 25%{transform:rotate(3deg) translateY(5px)} 50%{transform:rotate(0) translateY(0)} 75%{transform:rotate(-3deg) translateY(4px)} }
+@keyframes angHop { 0%,70%,100%{transform:translateY(0)} 20%{transform:translateY(-14px)} 40%{transform:translateY(0)} 52%{transform:translateY(-6px)} }
+@keyframes akStomp { 0%,100%{transform:translateY(0) scale(1,1)} 25%{transform:translateY(-8px) scale(.98,1.04)} 38%{transform:translateY(2px) scale(1.06,.92)} 65%{transform:translateY(-5px)} 78%{transform:translateY(1px) scale(1.04,.95)} }
+@keyframes akShake { 0%,60%,100%{transform:translateX(0) rotate(0)} 68%{transform:translateX(-5px) rotate(-3deg)} 76%{transform:translateX(5px) rotate(3deg)} 84%{transform:translateX(-4px) rotate(-2deg)} 92%{transform:translateX(4px) rotate(2deg)} }
+@keyframes akGlare { 0%,100%{transform:rotate(0) scale(1)} 30%{transform:rotate(-6deg) scale(1.04)} 70%{transform:rotate(6deg) scale(1.04)} }
+@keyframes akHop { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-16px) rotate(-4deg)} 60%{transform:translateY(0) rotate(3deg)} }
+@keyframes akTilt { 0%,100%{transform:rotate(-5deg) translateY(0)} 50%{transform:rotate(6deg) translateY(-6px)} }
 .cal-note { font-size:13.5px; color:var(--sub); line-height:1.45; margin:-6px 0 14px; }
 .cal-list { display:grid; gap:8px; margin-bottom:14px; }
 .cal-item { display:flex; align-items:center; gap:12px; width:100%; background:var(--soft); border-radius:18px; padding:13px 14px; min-height:60px; cursor:pointer; }
@@ -409,6 +442,46 @@ function nextSolarDate(ev, todayIso) {
   }
   return null;
 }
+function addUtcDays(iso, delta) {
+  const ms = Date.parse(iso + "T00:00:00Z") + delta * 86400000;
+  const d = new Date(ms);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+function nextMilestoneDate(ev, todayIso) {
+  const yr = Number(ev.year), mo = Number(ev.month), d0 = Number(ev.day);
+  if (!yr || !mo || !d0) return null;
+  let sd = d0;
+  if (mo === 2 && sd === 29 && !validIsoDate(yr, 2, 29)) sd = 28;
+  if (!validIsoDate(yr, mo, sd)) return null;
+  const startIso = `${yr}-${pad2(mo)}-${pad2(sd)}`;
+  const startMs = Date.parse(startIso + "T00:00:00Z");
+  const todayMs = Date.parse(todayIso + "T00:00:00Z");
+  const elapsed = Math.round((todayMs - startMs) / 86400000);
+  const daysSince = elapsed >= 0 ? elapsed + 1 : null;
+  const cands = [];
+  const startK = Math.max(1, Math.floor(Math.max(0, elapsed) / 100));
+  for (let k = startK; k <= startK + 4; k++) {
+    const n = k * 100;
+    const iso = addUtcDays(startIso, n - 1);
+    if (iso >= todayIso) cands.push({ iso, base: Number(iso.slice(0, 4)), label: `${n}일`, daysSince });
+  }
+  const y0 = Number(todayIso.slice(0, 4));
+  for (const y of [y0, y0 + 1]) {
+    if (y <= yr) continue;
+    let dy = d0;
+    if (mo === 2 && dy === 29 && !validIsoDate(y, 2, 29)) dy = 28;
+    if (!validIsoDate(y, mo, dy)) continue;
+    const iso = `${y}-${pad2(mo)}-${pad2(dy)}`;
+    if (iso >= todayIso) cands.push({ iso, base: y, label: `${y - yr}주년`, daysSince });
+  }
+  cands.sort((a, b) => a.iso.localeCompare(b.iso));
+  return cands[0] || null;
+}
+function isValidYear(y) {
+  const n = Number(y);
+  const maxY = Number(seoulToday().slice(0, 4)) + 1;
+  return Number.isInteger(n) && n >= 1900 && n <= maxY;
+}
 function readAllEvents() {
   const out = [];
   try {
@@ -434,7 +507,9 @@ function setPaused(v) {
   try { localStorage.setItem(STORE_PAUSED, v ? "1" : "0"); } catch {}
 }
 function makeView(ev, todayIso) {
-  const nxt = nextSolarDate(ev, todayIso);
+  const track = ev.track || (ev.kind === "anniversary" && ev.year ? "milestone" : "yearly");
+  const isMs = track === "milestone" && Boolean(ev.year);
+  const nxt = isMs ? nextMilestoneDate(ev, todayIso) : nextSolarDate(ev, todayIso);
   if (!nxt) return null;
   const days = Math.round((Date.parse(nxt.iso + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000);
   const nth = ev.year && nxt.base > Number(ev.year) ? (nxt.base - Number(ev.year)) : null;
@@ -445,6 +520,9 @@ function makeView(ev, todayIso) {
     name: ev.name,
     label: ev.name + suffix,
     kind: ev.kind,
+    track,
+    milestone_label: isMs ? nxt.label : null,
+    days_since: isMs ? nxt.daysSince : null,
     calendar: ev.calendar || "solar",
     month: Number(ev.month),
     day: Number(ev.day),
@@ -480,10 +558,14 @@ function localCall(path, data) {
     if (!name) return { ok:false, error:"이름을 입력해 주세요." };
     const month = Number(data.month), day = Number(data.day);
     if (!month || month < 1 || month > 12 || !day || day < 1 || day > 31) return { ok:false, error:"날짜를 확인해 주세요." };
+    if (data.year !== null && data.year !== undefined && data.year !== "" && !isValidYear(data.year)) return { ok:false, error:"연도 4자리를 정확히 입력해 주세요." };
     const id = Math.random().toString(16).slice(2, 10);
+    const kindVal = data.kind || "birthday";
+    const trackVal = data.track || (kindVal === "anniversary" ? "milestone" : "yearly");
     writeEvent({
       id, name,
-      kind: data.kind || "birthday",
+      kind: kindVal,
+      track: trackVal,
       calendar: data.calendar || "solar",
       month, day,
       year: data.year ? Number(data.year) : null,
@@ -503,6 +585,7 @@ function localCall(path, data) {
   if (path === "events/update") {
     target.name = String(data.name || target.name).trim().slice(0, 30);
     target.kind = data.kind || target.kind;
+    target.track = data.track || target.track || (target.kind === "anniversary" ? "milestone" : "yearly");
     target.calendar = data.calendar || target.calendar;
     target.month = Number(data.month || target.month);
     target.day = Number(data.day || target.day);
@@ -581,33 +664,63 @@ function clock(m, label = "", devil = false) {
   return svg(`<g class="c">${tail}<image href="${IMG[m]}" width="300" height="300"${bodyCls}/>${horns}${face}${num || ""}</g>`, "0 0 300 300");
 }
 
-/* ── 하는 말 ── */
+/* ── 하는 말 & 다양한 행동 ── */
+const ANG_BEH = ["beh-ang-bounce","beh-ang-sway","beh-ang-float","beh-ang-peek","beh-ang-nod","beh-ang-hop"];
+const AK_BEH = ["beh-ak-stomp","beh-ak-shake","beh-ak-glare","beh-ak-hop","beh-ak-tilt"];
+function pickBehavior(e, m, step = 0) {
+  if (!e) return ANG_BEH[step % ANG_BEH.length];
+  if (m === "calm") return "beh-ang-float";
+  const pool = (e.nag || e.nag_style === "devil") ? AK_BEH : ANG_BEH;
+  let hash = 0;
+  const key = String(e.id || e.name || "");
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return pool[(hash + step) % pool.length];
+}
 function says(e, m) {
-  if (!e) return ["안녕, 째깍이예요. 놓치기 싫은 날 저한테 맡겨 주세요.", "딱 하나만 알려 주셔도 때 맞춰 콕 찔러 줄게요.", "기억은 제가 담당, 마음은 직접 담당."];
+  if (!e) return ["안녕, 앙라미예요. 놓치기 싫은 날 저한테 맡겨 주세요.", "딱 하나만 알려 주셔도 때 맞춰 콕 찔러 줄게요.", "기억은 제가 담당, 마음은 직접 담당."];
   if (e.kind === "memorial") return e.status !== "open" ? ["올해도 평안히 보내셨기를 바라요."] : e.pick ? ["적어 두신 대로, 그날 조용히 알려 드릴게요."] : ["어떻게 보낼지 미리 적어 두셔도 좋아요."];
   if (e.status === "skipped") return ["알겠어요, 이번엔 패스. 이유는 안 물을게요.", "그럼 내년에 다시 조용히 올게요."];
   if (m === "done") return ["와, 벌써 챙기셨네요! 뿌듯하시죠?", "임무 완료! 저는 이제 다시 푹 잘게요.", "잘 끝내셨네요. 기분 좋은 하루였겠어요."];
-  if (e.days < 0) return ["어제였어요. ‘조금 늦었지만’ 붙여서 보내도 충분히 좋아해요.", "하루 늦은 축하도 안 하는 것보단 훨씬 반갑죠.", "이번엔 넘길 거면 ⋯에서 패스 누르셔도 돼요."];
+  const isDev = Boolean(e.nag && m !== "calm");
+  if (e.days < 0) return isDev
+    ? ["어제였잖아요! 지금이라도 빨리 수습해요!", "악라미 레이더에 늦음 포착! 한마디라도 지금 보내요.", "이번엔 넘길 거면 ⋯에서 패스 누르셔도 돼요."]
+    : ["어제였어요. ‘조금 늦었지만’ 붙여서 보내도 충분히 좋아해요.", "하루 늦은 축하도 안 하는 것보단 훨씬 반갑죠.", "이번엔 넘길 거면 ⋯에서 패스 누르셔도 돼요."];
   if (e.days === 0) return e.pick ? ["드디어 오늘이에요! 정해 둔 그거 해 볼까요?", "챙기셨으면 아래 바를 쭉 밀어 완료해 주세요.", "오늘 안에만 끝내면 완벽해요!"]
-    : ["오늘이에요! 아직 미정이면 짧은 한 줄부터 보내 봐요.", e.kind === "birthday" ? "‘생일 축하해’ 다섯 글자면 마음이 닿아요." : "거창한 거 말고 따뜻한 한마디면 충분해요.", "바쁘면 ⋯ 눌러서 저녁으로 미뤄 두셔도 돼요."];
-  if (m === "ready") return ["딱 좋네요! 이대로 때 맞춰 알려 드릴게요.", "이제 신경 끄셔도 돼요. 제가 외우고 있을게요.", "센스 좋으신데요? 저도 이 계획 마음에 들어요."];
+    : (isDev
+      ? ["오늘인데 아직 미정이에요? 악라미 눈빛 보셨죠!", "‘축하해요’ 짧은 한 줄이라도 지금 바로 준비해요!", "바쁘면 ⋯ 눌러서 저녁으로 미뤄 두셔도 돼요."]
+      : ["오늘이에요! 아직 미정이면 짧은 한 줄부터 보내 봐요.", e.kind === "birthday" ? "‘생일 축하해’ 다섯 글자면 마음이 닿아요." : "거창한 거 말고 따뜻한 한마디면 충분해요.", "바쁘면 ⋯ 눌러서 저녁으로 미뤄 두셔도 돼요."]);
+  if (m === "ready") return isDev
+    ? ["오, 계획 잡아 두셨네요? 그래도 그날까지 지켜볼게요.", "이대로만 가면 통과예요! 악라미가 체크해 둘게요.", "센스 좋으신데요? 까먹지 않게 당일엔 또 깨워요."]
+    : ["딱 좋네요! 이대로 때 맞춰 알려 드릴게요.", "이제 신경 끄셔도 돼요. 제가 외우고 있을게요.", "센스 좋으신데요? 저도 이 계획 마음에 들어요."];
+  if (isDev) return [`${e.days}일 남았어요! 악라미가 벌써부터 감시 중이에요.`, "고작 AI지만 까먹으면 가만 안 둬요!", "지금 미리 정해 두면 그때 덜 시끄러울걸요?", "톡 찌르면 표정 바뀌는 거 보셨죠? 얼른 준비해요!"];
   if (m === "wake") return [`${e.days === 1 ? "내일" : e.days === 2 ? "모레" : e.days + "일 뒤"}이에요. 슬슬 뭐 할지 정해 볼까요?`, "고민되면 선물 탭에서 몇 번 눌러 추천받아 보세요.", "선물 아니어도 전화 한 통이면 충분히 좋죠.", "지금 한 줄만 정해 두면 당일이 훨씬 편해요."];
   return ["아직 여유 있어요. 잊고 계시다가 때 되면 제가 깨울게요.", "느긋하게 계세요. 제가 캘린더 대신 외우고 있어요.", `${e.days}일 남았어요. 미리 정해 두면 그때 가뿐하죠.`];
 }
 function dateText(e) {
   const d = new Date(e.date + "T00:00:00Z");
+  const base = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`;
+  if (e.track === "milestone" && e.milestone_label) {
+    return [base, `다음 ${e.milestone_label}`, e.days_since ? `${e.days_since}일째` : null].filter(Boolean).join("   ");
+  }
   const nth = e.nth && (e.kind === "anniversary" ? `${e.nth}주년` : e.kind === "birthday" ? `${e.nth}번째` : `${e.nth}주기`);
-  return [`${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`, e.calendar === "lunar" && `음력 ${e.month}월 ${e.day}일`, nth].filter(Boolean).join("   ");
+  return [base, e.calendar === "lunar" && `음력 ${e.month}월 ${e.day}일`, nth].filter(Boolean).join("   ");
 }
 
 /* ── 첫 화면 ── */
 function stage(e) {
   const m = mood(e), lines = says(e, m);
+  const isDev = Boolean(e && (e.nag || e.nag_style === "devil") && m !== "calm");
   const bubble = h("p", { className:"bubble", "aria-live":"polite" }, lines[poke % lines.length]);
-  const body = btn("poke", () => {
-    poke++; bubble.textContent = lines[poke % lines.length];
-    body.classList.remove("poked"); void body.offsetWidth; body.classList.add("poked");
-  }, clock(e ? m : "hello", e ? dn(e.days) : ""));
+  let curBeh = pickBehavior(e, m, poke);
+  const body = btn("poke " + curBeh, () => {
+    poke++;
+    bubble.textContent = lines[poke % lines.length];
+    const nextBeh = pickBehavior(e, m, poke);
+    body.classList.remove(curBeh, "poked");
+    curBeh = nextBeh;
+    void body.offsetWidth;
+    body.classList.add(curBeh, "poked");
+  }, clock(e ? m : "hello", e ? dn(e.days) : "", isDev));
   body.setAttribute("aria-label", e ? `${e.label} ${dn(e.days)}` : "앙라미");
   const more = () => btn("round", () => later(e), line("M4 12h.01M12 12h.01M20 12h.01"));
   const named = b => { b.setAttribute("aria-label", "다른 선택"); return b; };
@@ -620,16 +733,11 @@ function stage(e) {
   else if (e.pick) {
     acts = [btn("ticket", () => plan(e, e.pick), pic(e.pick), h("span", {}, e.words)), h("div", { className:"pair" }, slider(e), named(more()))];
   } else acts = [h("div", { className:"pair" }, btn("go", () => plan(e), e.kind === "memorial" ? "어떻게 보낼지 정하기" : e.days > 7 ? "미리 정해 두기" : "뭐 할지 정하기"), named(more()))];
-  return h("section", { className:"stage " + (e ? m + (e.nag && m !== "calm" ? " devil" : "") : "hello solo") }, bubble, body, h("h1", { className:"who" }, e ? e.label : "앙라미"),
+  return h("section", { className:"stage " + (e ? m + (isDev ? " devil" : "") : "hello solo") }, bubble, body, h("h1", { className:"who" }, e ? e.label : "앙라미"),
     e ? h("p", { className:"when" }, dateText(e)) : null,
-    (e && e.nag && m !== "calm") ? h("span", { className:"devil-badge" }, "😈 악라미 잔소리 중") : null,
-    (e && e.status === "open") ? h("button", { type:"button", className:"alarm-summary", onclick:() => editAlarms(e), "aria-label":"알림 방식 바꾸기" },
-      h("span", { className:"al-badge style" }, styleObj(e.nag_style, e.nag).name),
-      ...(e.channels || []).slice(0, 4).map(cid => {
-        const c = ALERT_CHANNELS.find(x => x.id === cid);
-        return h("span", { className:"al-badge" }, c ? `${c.ico} ${c.name}` : cid);
-      }),
-      ((e.channels || []).length > 4) ? h("span", { className:"al-badge" }, `+${e.channels.length - 4}`) : null
+    isDev ? h("span", { className:"devil-badge" }, "😈 악라미 잔소리 중") : null,
+    (e && e.status === "open") ? h("button", { type:"button", className:"alarm-pill", onclick:() => editAlarms(e), "aria-label":"알림 방식 바꾸기" },
+      `${styleObj(e.nag_style, e.nag).name} (${(e.channels || []).length}채널) ›`
     ) : null,
     h("div", { className:"acts" }, acts));
 }
@@ -665,16 +773,27 @@ function row(e) {
     h("span", { className:"txt" }, h("b", {}, e.label), h("small", {}, sub)), h("span", { className:"n" }, off ? "끝" : dn(e.days)));
 }
 function show(id) { at = id; poke = 0; draw(); scrollTo({ top:0, behavior:"smooth" }); }
+function openSettings() {
+  const o = (t, fn, c = "") => btn(c, fn, t);
+  sheet.replaceChildren(
+    h("h2", {}, "설정"),
+    h("div", { className:"opts" },
+      o("캘린더에서 가져오기", () => { sheet.close(); importCalendar(); }),
+      o(S.paused ? "멈춘 알림 다시 켜기" : "알림 모두 멈추기", () => act("pause", { paused:!S.paused }, () => toast(S.paused ? "알림을 모두 멈췄어요." : "알림을 다시 켰어요.")))
+    )
+  );
+  sheet.showModal();
+}
 function draw() {
   document.querySelectorAll(".bit").forEach(b => b.remove());
   const list = S.events, e = list.find(x => x.id === at) || list.find(x => x.status === "open") || list[0];
   at = e ? e.id : null;
   const rest = list.filter(x => x !== e);
   const plus = btn("plus", () => add(), line("M12 5v14M5 12h14"), "추가");
-  const calBtn = btn("cal-btn", () => importCalendar(), line("M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"), "캘린더");
+  const gear = btn("settings-btn", () => openSettings(), line("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"));
+  gear.setAttribute("aria-label", "설정");
   $("#app").replaceChildren(stage(e), e ? h("section", { className:"list" }, h("div", { className:"wrap" },
-    h("div", { className:"bar" }, h("h2", {}, rest.length ? "다음 차례" : "또 맡길 날 있어요?"), h("div", { className:"bar-acts" }, calBtn, plus)), rest.map(row),
-    btn("text", () => act("pause", { paused:!S.paused }, () => toast(S.paused ? "알림을 모두 멈췄어요." : "알림을 다시 켰어요.")), S.paused ? "멈춘 알림 다시 켜기" : "알림 모두 멈추기"))) : "");
+    h("div", { className:"bar" }, h("h2", {}, rest.length ? "다음 차례" : "또 맡길 날 있어요?"), h("div", { className:"bar-acts" }, gear, plus)), rest.map(row))) : "");
 }
 
 /* ── 다른 선택 ── */
@@ -1493,29 +1612,77 @@ function importCalendar() {
 
 function add(e) {
   const now = S.today.split("-").map(Number);
-  const v = e ? { id:e.id, kind:e.kind, name:e.name, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag, nag_style:e.nag_style || (e.nag ? "escalation" : "gentle"), channels:normalizeChannels(e.channels, e.nag) } : { kind:null, name:"", calendar:"solar", month:now[1], day:null, year:null, nag:null, nag_style:"gentle", channels:["push","calendar"] };
-  const kind = () => page("hello", 1, 4, null, "무슨 날 맡길래요?", KINDS.map(k => { const t = tile(k, () => { v.kind = k[0]; name(); }); t.classList.add("wide"); if (e) t.setAttribute("aria-pressed", String(v.kind === k[0])); return t; }));
+  const v = e ? { id:e.id, kind:e.kind, track:e.track || (e.kind === "anniversary" ? "milestone" : "yearly"), name:e.name, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag, nag_style:e.nag_style || (e.nag ? "escalation" : "gentle"), channels:normalizeChannels(e.channels, e.nag) } : { kind:null, track:"yearly", name:"", calendar:"solar", month:now[1], day:null, year:null, nag:null, nag_style:"gentle", channels:["push","calendar"] };
+  const kindMeta = {
+    birthday: ["매년 같은 날짜에 챙겨요", "yearly"],
+    anniversary: ["100일, 200일, 1주년 자동 알림", "milestone"],
+    memorial: ["매년 같은 날짜에 조용히 기억해요", "yearly"]
+  };
+  const kind = () => page("hello", 1, 4, null, "무슨 날 맡길래요?", KINDS.map(k => {
+    const meta = kindMeta[k[0]];
+    const disc = h("span", { className:"disc" }, pic(k[0])); disc.style.background = k[2];
+    const t = btn("tile wide", () => { v.kind = k[0]; v.track = meta[1]; name(); }, disc, h("span", {}, k[1], h("small", {}, meta[0])));
+    if (e) t.setAttribute("aria-pressed", String(v.kind === k[0]));
+    return t;
+  }));
   const name = () => {
-    const i = h("input", { className:"big", maxLength:30, value:v.name, autocomplete:"off", enterKeyHint:"next", placeholder:v.kind === "anniversary" ? "결혼기념일" : v.kind === "memorial" ? "할아버지" : "엄마", "aria-label":"이름" });
+    const i = h("input", { className:"big", maxLength:30, value:v.name, autocomplete:"off", enterKeyHint:"next", placeholder:v.kind === "anniversary" ? "사귄 날, 결혼기념일" : v.kind === "memorial" ? "할아버지" : "엄마", "aria-label":"이름" });
     const next = () => { if (i.value.trim()) { v.name = i.value.trim(); date(); } };
     const ok = btn("go", next, "다음"), sync = () => { ok.disabled = !i.value.trim(); };
     i.addEventListener("input", sync); i.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); next(); } }); sync();
     page(v.kind === "memorial" ? "calm" : "hello", 2, 4, kind, v.kind === "anniversary" ? "무슨 기념일이에요?" : v.kind === "memorial" ? "어느 분의 기일이에요?" : "누구 생일이에요? 부르는 이름 그대로요.", i, foot(ok)); i.focus();
   };
   const date = () => {
-    const y = h("input", { inputMode:"numeric", maxLength:4, value:v.year || "", placeholder:"몰라도 돼요" });
-    const keep = () => { v.year = y.value.trim() ? Number(y.value) : null; };
+    const yPh = v.kind === "anniversary" ? "예: 2024" : v.kind === "memorial" ? "예: 2018" : "예: 1995";
+    const y = h("input", { inputMode:"numeric", maxLength:4, value:v.year || "", placeholder:yPh, "aria-label":"연도 (필수)" });
+    const yOk = () => isValidYear(y.value.trim());
+    const keep = () => { const raw = y.value.trim(); v.year = raw ? Number(raw) : null; };
     const redraw = f => () => { keep(); f(); const top = flow.scrollTop; date(); flow.scrollTop = top; };
     const last = v.calendar === "lunar" ? 30 : [31,29,31,30,31,30,31,31,30,31,30,31][v.month - 1];
     if (v.day > last) v.day = null;
     const cell = (n, on, f, label) => { const b = btn("", redraw(f), label || n); b.setAttribute("aria-pressed", String(on)); return b; };
-    const ok = btn("go", () => { keep(); mode(); }, v.day ? `${v.calendar === "lunar" ? "음력 " : ""}${v.month}월 ${v.day}일` : "날짜를 골라 주세요"); ok.disabled = !v.day;
-    page(v.kind === "memorial" ? "calm" : "ready", 3, 4, () => { keep(); name(); }, v.kind === "memorial" ? "언제예요?" : "언제예요? 이것만 알려 주면 제가 외울게요.",
-      h("div", { className:"seg" }, [["solar","양력"],["lunar","음력"]].map(([k, t]) => cell(k, v.calendar === k, () => { v.calendar = k; }, t))),
+    const previewEl = h("p", { className:"ms-preview" });
+    const ok = btn("go", () => { keep(); if (!v.day || !yOk()) return; mode(); }, "");
+    const syncOk = () => {
+      const yr = y.value.trim();
+      const valid = Boolean(v.day && isValidYear(yr));
+      ok.disabled = !valid;
+      if (!v.day) {
+        ok.textContent = "날짜를 골라 주세요";
+        previewEl.style.display = "none";
+      } else if (!isValidYear(yr)) {
+        ok.textContent = "연도 4자리를 입력해 주세요";
+        previewEl.style.display = "none";
+      } else if (v.track === "milestone") {
+        const ms = nextMilestoneDate({ year:Number(yr), month:v.month, day:v.day }, S.today);
+        ok.textContent = `${yr}년 ${v.month}월 ${v.day}일 시작`;
+        if (ms) {
+          previewEl.textContent = `다음 자동 알림: ${ms.label} (${ms.iso})${ms.daysSince ? ` / ${ms.daysSince}일째` : ""}`;
+          previewEl.style.display = "block";
+        } else previewEl.style.display = "none";
+      } else {
+        ok.textContent = `${yr}년 ${v.calendar === "lunar" ? "음력 " : ""}${v.month}월 ${v.day}일`;
+        previewEl.textContent = `매년 ${v.calendar === "lunar" ? "음력 " : ""}${v.month}월 ${v.day}일 알림`;
+        previewEl.style.display = "block";
+      }
+    };
+    y.addEventListener("input", () => { keep(); syncOk(); });
+    syncOk();
+    const trackSeg = v.kind === "anniversary" ? h("div", { className:"seg", style:"margin-bottom:10px" },
+      [["milestone","100일, 200일 자동"],["yearly","매년 같은 날만"]].map(([k, t]) => cell(k, v.track === k, () => { v.track = k; }, t))) : null;
+    const calSeg = v.track === "yearly" ? h("div", { className:"seg" },
+      [["solar","양력"],["lunar","음력"]].map(([k, t]) => cell(k, v.calendar === k, () => { v.calendar = k; }, t))) : null;
+    page(v.kind === "memorial" ? "calm" : "ready", 3, 4, () => { keep(); name(); },
+      v.track === "milestone" ? "첫 날짜가 언제예요? 연도까지 알려 주세요." : "언제예요? 연도까지 알려 주세요.",
+      trackSeg,
+      calSeg,
       h("div", { className:"grid m" }, Array.from({ length:12 }, (_, i) => cell(i + 1, v.month === i + 1, () => { v.month = i + 1; }, i + 1 + "월"))),
       h("div", { className:"grid d" }, Array.from({ length:last }, (_, i) => cell(i + 1, v.day === i + 1, () => { v.day = i + 1; }))),
-      h("label", { className:"mini" }, v.kind === "anniversary" ? "시작한 해" : v.kind === "memorial" ? "돌아가신 해" : "태어난 해", y), foot(ok));
+      h("label", { className:"mini" }, h("span", {}, v.kind === "anniversary" ? "시작한 해" : v.kind === "memorial" ? "돌아가신 해" : "태어난 해", h("span", { className:"req-tag" }, "필수")), y),
+      previewEl,
+      foot(ok));
   };
+  let showDetail = false;
   const mode = () => {
     const calm = v.kind === "memorial";
     if (v.nag === null || v.nag === undefined) v.nag = false;
@@ -1548,34 +1715,37 @@ function add(e) {
         if (Boolean(v.nag) === nag) b.style.outline = "4px solid #2a1019";
         return b;
       };
-      const presetRow = h("div", { className:"al-presets" }, NAG_STYLES.map(s =>
-        btn("al-preset" + (v.nag_style === s.id ? " on" : ""), () => {
-          v.nag_style = s.id;
-          v.nag = Boolean(s.nag);
-          v.channels = [...s.channels];
-          renderMode();
-        }, s.name, h("small", {}, s.sub))));
-      const chGrid = h("div", { className:"al-grid" }, ALERT_CHANNELS.map(c => {
-        const on = selCh.has(c.id);
-        return btn("al-chip" + (on ? " on" : ""), () => {
-          if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
-          else selCh.add(c.id);
-          v.channels = Array.from(selCh);
-          renderMode();
-        }, h("span", { className:"ico" }, c.ico), c.name);
-      }));
+      const detailToggle = btn("fold-btn", () => { showDetail = !showDetail; renderMode(); },
+        h("span", {}, "세부 알림 설정"),
+        h("small", {}, `${st.name} (${selCh.size}채널) ${showDetail ? "접기" : "열기"}`));
+      const detailBox = showDetail ? h("div", { className:"al-sec" },
+        h("p", { className:"al-sec-title" }, "창의적인 알림 루틴"),
+        h("div", { className:"al-presets" }, NAG_STYLES.map(s =>
+          btn("al-preset" + (v.nag_style === s.id ? " on" : ""), () => {
+            v.nag_style = s.id;
+            v.nag = Boolean(s.nag);
+            v.channels = [...s.channels];
+            renderMode();
+          }, s.name, h("small", {}, s.sub)))),
+        h("div", { className:"al-timeline" }, h("b", {}, `${st.name}: `), st.timeline),
+        h("p", { className:"al-sec-title" }, "알림 받을 채널 (복수 선택)"),
+        h("div", { className:"al-grid" }, ALERT_CHANNELS.map(c => {
+          const on = selCh.has(c.id);
+          return btn("al-chip" + (on ? " on" : ""), () => {
+            if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
+            else selCh.add(c.id);
+            v.channels = Array.from(selCh);
+            renderMode();
+          }, h("span", { className:"ico" }, c.ico), c.name);
+        }))) : null;
       const ok = btn("go", save, e ? "이대로 수정하기" : (v.nag ? "악라미에게 맡기기" : "앙라미에게 맡기기"));
       page(calm ? "calm" : isDev ? "ring" : "doubt", 4, 4, date,
         calm ? "언제부터 알려 드릴까요?" : (isDev ? "악라미 등장! 고작 AI지만 까먹으면 가만 안 둬요." : "앙라미가 얼마나 귀찮게 해도 돼요?"),
         preview,
         card(false, calm ? "calm" : "sleep", calm ? "#4a5f66" : "#3a3590", calm ? "하루 전" : "가볍게", calm ? "한 번만 조용히" : "하루 전에 딱 한 번"),
         card(true, calm ? "calm" : "ring", calm ? "#26383a" : "#c81e3f", calm ? "3일 전부터" : "지독하게", calm ? "3일 전, 하루 전, 당일" : "악라미 변신, 7일 전부터 계속"),
-        h("div", { className:"al-sec" },
-          h("p", { className:"al-sec-title" }, "창의적인 알림 루틴"),
-          presetRow,
-          h("div", { className:"al-timeline" }, h("b", {}, `${st.name}: `), st.timeline),
-          h("p", { className:"al-sec-title" }, "알림 받을 채널 (복수 선택)"),
-          chGrid),
+        detailToggle,
+        detailBox,
         foot(ok));
       flow.classList.toggle("flow-devil", isDev);
     };
