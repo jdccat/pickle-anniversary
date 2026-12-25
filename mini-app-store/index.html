@@ -209,6 +209,30 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 .gift-wrap .gift-card { margin-bottom:0; }
 .gift-wrap .brand-row { padding:0 4px; margin-top:0; }
 
+
+/* 예시 문구 탭 (깔끔한 1줄 탭 + 칩) */
+.msg-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; margin:12px 0 8px; }
+.msg-tab { flex:none; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--paper); color:var(--dim); font-size:13px; font-weight:700; cursor:pointer; }
+.msg-tab.on { background:#1f1d1b; color:#fff; border-color:#1f1d1b; }
+.msg-chips { display:grid; gap:6px; margin-bottom:10px; }
+.msg-chip { text-align:left; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--paper); color:var(--text); font-size:14px; line-height:1.4; cursor:pointer; }
+.msg-chip:active { transform:scale(.99); }
+
+/* 포장 미리보기 (선물상자 / 초대장 / 카드) */
+.wrap-tabs { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
+.wrap-stage { border-radius:24px; padding:26px 20px; position:relative; overflow:hidden; text-align:center; border:1px solid var(--line); min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+.wrap-stage.box { background:linear-gradient(160deg,#fff3f5 0%,#ffe2e7 100%); border-color:#f6c6cf; }
+.wrap-stage.box .ribbon-v { position:absolute; top:0; bottom:0; left:50%; width:22px; transform:translateX(-50%); background:linear-gradient(90deg,#e03e5a,#ff6d87,#e03e5a); opacity:.9; }
+.wrap-stage.box .ribbon-h { position:absolute; left:0; right:0; top:48%; height:22px; transform:translateY(-50%); background:linear-gradient(180deg,#e03e5a,#ff6d87,#e03e5a); opacity:.9; }
+.wrap-stage.box .wrap-card { position:relative; z-index:2; background:rgba(255,255,255,.94); border-radius:18px; padding:18px 20px; box-shadow:0 10px 26px rgba(160,30,60,.14); max-width:92%; }
+.wrap-stage.box .bow { position:relative; z-index:3; width:56px; height:28px; margin-bottom:-6px; }
+.wrap-stage.invite { background:linear-gradient(180deg,#fdfbf7 0%,#f5efe4 100%); border:2px solid #dfd3bd; box-shadow:inset 0 0 0 6px #fdfbf7, inset 0 0 0 7px #dfd3bd; }
+.wrap-stage.invite .wrap-kicker { letter-spacing:.2em; font-size:11px; color:#8f7a58; font-weight:700; text-transform:uppercase; }
+.wrap-stage.card { background:linear-gradient(155deg,#eef7f6 0%,#fef6ee 100%); border-color:#d6e4e1; }
+.wrap-title { font-size:20px; font-weight:800; color:#231e1b; letter-spacing:-.02em; margin:0; }
+.wrap-body { font-size:15px; line-height:1.55; color:#453c38; margin:0; white-space:pre-line; }
+.wrap-meta { font-size:12px; color:#7b6f6a; font-weight:600; margin:0; }
+
 </style>
 </head>
 <body>
@@ -718,9 +742,6 @@ function brandPill(key, showName = true, itemLabel = "") {
       href = `prompt:${clean} 축하 문자 초안 써 줘. 대신 보내지 말고 미연동이면 안내해 줘.`;
     }
   } else {
-      href = `prompt:기념일 알라미의 '${clean}'에 보낼 문자메시지 초안을 관계에 맞게 써 주세요. 대신 보내지 말고${persona}${failGuide}`;
-    }
-  } else {
     const el = document.getElementById(b.anchor);
     href = el ? el.getAttribute("href") : "";
   }
@@ -820,6 +841,90 @@ function giftWizard(e, backFn, onPick) {
   autoWho ? sBudget() : sWho();
 }
 
+const MSG_TEMPLATES = {
+  warm: {
+    label: "따뜻하게",
+    lines: [
+      "늘 곁에서 큰 힘이 되어 줘서 고마워요. 오늘만큼은 제일 행복한 하루 보내요!",
+      "오래오래 건강하고 웃을 일만 가득하길 바라요. 진심으로 축하해요.",
+      "함께 보낸 시간 덕분에 매일이 더 따뜻해요. 앞으로도 잘 부탁해요.",
+      "바쁘다는 핑계로 자주 못 표현했지만, 늘 마음 깊이 고맙고 사랑해요."
+    ]
+  },
+  fun: {
+    label: "유쾌하게",
+    lines: [
+      "올해도 나이 한 살 추가된 거 축하해요! 그래도 오늘 주인공은 당신이에요.",
+      "케이크 촛불은 너무 세게 불지 마시고요, 맛있는 거 잔뜩 드세요!",
+      "선물 준비하느라 AI까지 총동원했어요. 마음에 꼭 들었으면 좋겠네요!",
+      "오늘은 다이어트도, 걱정도 하루 쉬는 날이에요. 신나게 즐겨요!"
+    ]
+  },
+  calm: {
+    label: "담백하게",
+    lines: [
+      "생일 진심으로 축하드려요. 편안하고 기분 좋은 하루 되시길 바랍니다.",
+      "뜻깊은 기념일을 함께 축하할 수 있어 기뻐요. 좋은 하루 보내세요.",
+      "늘 건강하시고 올해도 바라시는 일들 순조롭게 이루시길 응원할게요.",
+      "소중한 날 축하 인사 전해요. 곧 얼굴 보고 이야기 나눠요."
+    ]
+  },
+  short: {
+    label: "짧게",
+    lines: [
+      "생일 정말 축하해요! 맛있는 거 많이 드세요.",
+      "기념일 축하해요! 오늘 최고로 즐거운 하루 보내요.",
+      "진심으로 축하드려요. 늘 건강하세요!",
+      "덕분에 늘 고마워요. 행복한 하루 보내요!"
+    ]
+  }
+};
+
+function wrapPreview(e, text, backFn) {
+  let tab = "box";
+  const draw = () => {
+    const cleanText = (text || "").trim() || "여기에 적은 마음과 선물이 예쁘게 담겨요.";
+    const dStr = e.days === 0 ? "오늘" : `${e.days}일 뒤`;
+    const tabBtn = (k, label) => btn("msg-tab" + (tab === k ? " on" : ""), () => { tab = k; draw(); }, label);
+    let inner;
+    if (tab === "box") {
+      inner = h("div", { className:"wrap-stage box" },
+        h("div", { className:"ribbon-v" }),
+        h("div", { className:"ribbon-h" }),
+        svg(`<path d="M28 24C18 8 4 8 8 20c3 8 16 6 20 4Zm0 0c10-16 24-16 20-4-3 8-16 6-20 4Z" fill="#e03e5a" stroke="#fff" stroke-width="1.5"/><circle cx="28" cy="22" r="5" fill="#ff859b"/>`, "0 0 56 30"),
+        h("div", { className:"wrap-card" },
+          h("p", { className:"wrap-meta" }, `${e.label} (${dStr})`),
+          h("p", { className:"wrap-title" }, e.name),
+          h("p", { className:"wrap-body", style:"margin-top:8px" }, cleanText)));
+      inner.querySelector("svg").classList.add("bow");
+    } else if (tab === "invite") {
+      inner = h("div", { className:"wrap-stage invite" },
+        h("p", { className:"wrap-kicker" }, "Invitation"),
+        h("p", { className:"wrap-title" }, `${e.label}에 초대해요`),
+        h("p", { className:"wrap-meta" }, `${e.month}월 ${e.day}일 (${dStr})${e.contact_note ? "  " + e.contact_note : ""}`),
+        h("p", { className:"wrap-body", style:"margin-top:6px" }, cleanText));
+    } else {
+      inner = h("div", { className:"wrap-stage card" },
+        h("p", { className:"wrap-meta" }, `To. ${e.name}`),
+        h("p", { className:"wrap-title" }, e.label),
+        h("p", { className:"wrap-body", style:"margin-top:8px" }, cleanText),
+        h("p", { className:"wrap-meta", style:"margin-top:10px" }, `기념일 알라미가 함께 챙겨요`));
+    }
+    page("done", 1, 1, backFn, "이렇게 포장해서 전하면 어때요?",
+      h("div", { className:"wrap-tabs" },
+        tabBtn("box", "선물상자"),
+        tabBtn("invite", "초대장"),
+        tabBtn("card", "카드")),
+      inner,
+      h("div", { className:"brand-row", style:"justify-content:center;margin-top:14px" },
+        brandPill("sms", true, e.label),
+        brandPill("naver", true, e.label),
+        brandPill("catch", true, e.label)),
+      btn("link", backFn, "돌아가기"));
+  };
+  draw();
+}
+
 function plan(e, chosen) {
   const calm = e.kind === "memorial";
   const openGiftFinder = () => giftWizard(e, first, pickedText => second("gift", pickedText, false));
@@ -829,22 +934,33 @@ function plan(e, chosen) {
     calm ? null : btn("gift-shortcut", openGiftFinder, "선물 추천과 검색"),
     h("div", { className:"tiles" }, picks(e).map(p => tile(p, () => p[0] === "gift" ? openGiftFinder() : second(p[0])))),
     calm ? null : h("div", { className:"brand-row", style:"justify-content:center;margin-top:12px" }, brandPill("naver", true, e.label), brandPill("coupang", true, e.label), brandPill("catch", true, e.label), brandPill("tabling", true, e.label), brandPill("sms", true, e.label)),
-    calm ? null : h("div", { style:"margin-top:10px" },
-      h("p", { className:"app-group-label" }, "피클 연결 앱으로 바로 보조받기"),
-      h("div", { className:"app-links" },
-        promptBtn("app-chip primary", "p-naver", "네이버스토어"),
-        promptBtn("app-chip primary", "p-coupang", "쿠팡"),
-        promptBtn("app-chip", "p-catchtable", "캐치테이블"),
-        promptBtn("app-chip", "p-tabling", "테이블링")),
-      promptBtn("app-chip", "p-sms", "문자메시지 초안 부탁하기", "width:100%;margin-top:8px")),
     calm ? null : btn("link", () => second("message", "", true), "아직 모르겠어요, 그냥 대신 해 주시면 안 돼요?"));
   const second = (pick, preset = e.pick === pick ? e.words : "", dodge) => {
     const box = h("textarea", { className:"big", rows:4, maxLength:200, value:preset, placeholder:calm ? "적어 두면 그날 보여 드려요" : HINT[pick][1], "aria-label":"내 말로 한 줄" });
     const ok = btn("go", () => act("plan", { id:e.id, pick, words:box.value }, () => { at = e.id; poke = 0; scrollTo(0, 0); }), calm ? "적어 두기" : "이걸로 할게요");
     const sync = () => { ok.disabled = !box.value.trim(); }; box.addEventListener("input", sync); sync();
+    let msgTab = "warm";
+    const tabsEl = h("div", { className:"msg-tabs" });
+    const chipsEl = h("div", { className:"msg-chips" });
+    const drawMsgs = () => {
+      tabsEl.replaceChildren(...Object.entries(MSG_TEMPLATES).map(([k, obj]) =>
+        btn("msg-tab" + (msgTab === k ? " on" : ""), () => { msgTab = k; drawMsgs(); }, obj.label)));
+      chipsEl.replaceChildren(...MSG_TEMPLATES[msgTab].lines.map(line =>
+        btn("msg-chip", () => {
+          const cur = box.value.trim();
+          box.value = (pick === "gift" && cur && !cur.includes(line)) ? `${cur}\n${line}`.slice(0, 200) : line;
+          sync();
+        }, line)));
+    };
+    drawMsgs();
+    const wrapBtn = calm ? null : btn("idea", () => wrapPreview(e, box.value, () => second(pick, box.value, dodge)), "선물상자, 초대장, 카드로 포장해 보기");
     const extraBtn = !calm && pick === "gift" ? btn("link", openGiftFinder, "다른 선물 추천받기") : null;
-    page(calm ? "calm" : dodge ? "doubt" : "hello", 2, 2, first, dodge ? "제가 대신 고를 순 없죠! 제일 가벼운 ‘연락 한 줄’로 열어 뒀어요. 한마디만 직접 적어 보세요." : calm ? "어떻게 보낼지 적어 주세요." : HINT[pick][0], box, extraBtn, foot(ok));
-    box.focus();
+    page(calm ? "calm" : dodge ? "doubt" : "hello", 2, 2, first, dodge ? "제가 대신 고를 순 없죠! 제일 가벼운 ‘연락 한 줄’로 열어 뒀어요. 아래 탭에서 골라도 좋아요." : calm ? "어떻게 보낼지 적어 주세요." : HINT[pick][0],
+      box,
+      calm ? null : h("div", {}, tabsEl, chipsEl),
+      wrapBtn,
+      extraBtn,
+      foot(ok));
   };
   chosen ? second(chosen) : first();
 }
