@@ -192,6 +192,14 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 <main id="app"></main>
 <dialog id="flow"></dialog>
 <dialog id="sheet"></dialog>
+<div id="prompt-hub" hidden>
+  <a id="p-cal" href="prompt:애플 캘린더, 구글 캘린더, 연락처를 확인해서 생일과 기념일을 찾아 기념일 알라미의 cal:candidates에 넣어 주세요. 관계(partner, parent, friend, kid)도 같이 매핑해 주세요.">캘린더</a>
+  <a id="p-naver" href="prompt:기념일 알라미에 저장된 선물 후보를 네이버스토어에서 실제 상품 사진과 가격으로 찾아 주세요. 최종 선택과 구매는 제가 할 수 있게, '저요? 저는 고작 AI인데요?' 같은 유쾌한 보조 컨셉으로 쉽게 준비해 주세요.">네이버스토어</a>
+  <a id="p-coupang" href="prompt:기념일 알라미에 저장된 선물 후보를 쿠팡에서 실제 상품 사진과 가격으로 찾아 주세요. 최종 선택과 구매는 제가 할 수 있게, '저요? 저는 고작 AI인데요?' 같은 유쾌한 보조 컨셉으로 쉽게 준비해 주세요.">쿠팡</a>
+  <a id="p-catchtable" href="prompt:기념일 알라미의 다가오는 기념일에 어울리는 식당을 캐치테이블에서 빈자리와 시간대 기준으로 찾아 주세요. '저요? 저는 고작 AI인데요?' 컨셉으로 후보만 쉽게 보조해 주세요.">캐치테이블</a>
+  <a id="p-tabling" href="prompt:기념일 알라미의 다가오는 기념일에 어울리는 식당을 테이블링에서 대기나 예약 가능 기준으로 찾아 주세요. '저요? 저는 고작 AI인데요?' 컨셉으로 후보만 쉽게 보조해 주세요.">테이블링</a>
+  <a id="p-sms" href="prompt:기념일 알라미의 다가오는 기념일에 보낼 문자메시지 초안을 관계에 맞게 써 주세요. 대신 보내지 말고 '저요? 저는 고작 AI인데요?' 컨셉으로 제가 고르기 쉽게만 보조해 주세요.">문자메시지</a>
+</div>
 <div id="toast" role="alert" popover="manual"></div>
 <script>
 const $ = s => document.querySelector(s);
@@ -665,6 +673,11 @@ const GIFT_META = {
   mood: { bg:"#f6dff5", color:"#7e2d7b", path:"M12 21s-7-4.5-9-9.2C1.6 8.3 3.7 5 7 5c1.9 0 3.5 1 5 2.7C13.5 6 15.1 5 17 5c3.3 0 5.4 3.3 4 6.8C19 16.5 12 21 12 21Z" },
   exp:  { bg:"#d9f5e6", color:"#1a6b48", path:"M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Z" }
 };
+function promptBtn(cls, anchorId, label, extraStyle = "") {
+  const el = document.getElementById(anchorId);
+  const href = el ? el.getAttribute("href") : "";
+  return h("a", { className: cls, href, style: extraStyle }, label);
+}
 function giftCardEl(vibeKey, name, price, desc, fn) {
   const m = GIFT_META[vibeKey] || GIFT_META.use;
   const thumb = h("span", { className:"gift-thumb", style:`background:${m.bg};color:${m.color}` },
@@ -696,7 +709,7 @@ function giftWizard(e, backFn, onPick) {
     return t;
   };
   const sWho = () => page("hello", 1, 4, backFn, "누구한테 줄 선물이에요?",
-    h("div", { className:"tiles" }, G_WHO.map(w => gTile(w, "", () => { g.who = w[0]; sBudget(); }))));
+    h("div", { className:"tiles" }, G_WHO.map(w => gTile(w, "", async () => { g.who = w[0]; if (e && e.id) { await call("events/update", { id:e.id, name:e.name, kind:e.kind, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag, relation:w[0], contact_note:e.contact_note || "" }); } sBudget(); }))));
   const sSearch = () => {
     const qInput = h("input", { className:"gift-search", type:"search", placeholder:"선물 이름, 느낌, 가격대 검색 (예: 향수, 한우, 호캉스)" });
     const resBox = h("div", {});
@@ -715,8 +728,8 @@ function giftWizard(e, backFn, onPick) {
       resBox,
       h("p", { className:"app-group-label" }, "피클에 연결된 쇼핑 앱으로 찾기"),
       h("div", { className:"app-links" },
-        h("a", { className:"app-chip primary", href:"prompt:기념일 알라미에 맞는 선물을 네이버스토어에서 실제 상품 사진과 가격으로 찾아 주세요. 최종 선택과 구매는 제가 할 수 있게, \"저요? 저는 고작 AI인데요?\" 느낌으로 쉽게 보조만 해 주세요." }, "네이버스토어에서 찾기"),
-        h("a", { className:"app-chip primary", href:"prompt:기념일 알라미에 맞는 선물을 쿠팡에서 실제 상품 사진과 가격으로 찾아 주세요. 최종 선택과 구매는 제가 할 수 있게, \"저요? 저는 고작 AI인데요?\" 느낌으로 쉽게 보조만 해 주세요." }, "쿠팡에서 찾기")));
+        promptBtn("app-chip primary", "p-naver", "네이버스토어에서 찾기"),
+        promptBtn("app-chip primary", "p-coupang", "쿠팡에서 찾기")));
   };
   const sBudget = () => page("ready", 2, 4, autoWho ? backFn : sWho,
     g.who && REL_LABEL[g.who] ? `${REL_LABEL[g.who]} 맞춤 선물, 예산은 어느 정도예요?` : "예산은 어느 정도가 편하세요?",
@@ -731,13 +744,13 @@ function giftWizard(e, backFn, onPick) {
     const vl = G_VIBE.find(x => x[0] === g.vibe)[1];
     const items = (GIFTS[g.who] && GIFTS[g.who][g.budget] && GIFTS[g.who][g.budget][g.vibe]) || [];
     page("done", 4, 4, sVibe, "딱 맞는 선물 3개 골랐어요! 하나 눌러 보세요.",
-      h("p", { className:"gift-meta" }, `${wl}   ${bl}   ${vl}`),
+      h("p", { className:"gift-meta" }, `${wl}, ${bl}, ${vl} (하나 고르면 계획에 바로 담겨요)`),
       items.map(([name, price, desc]) =>
         giftCardEl(g.vibe, name, price, desc, () => onPick(`${name} (${price})`))),
       h("p", { className:"app-group-label" }, "실제 상품 사진과 구매 보조 연결"),
       h("div", { className:"app-links" },
-        h("a", { className:"app-chip primary", href:"prompt:기념일 알라미에서 고른 선물 후보를 네이버스토어에서 실제 상품 사진과 가격으로 찾아 주세요. \"저요? 저는 고작 AI인데요?\" 같은 보조 컨셉으로 제가 쉽게 고르고 구매할 수 있게 준비해 주세요." }, "네이버스토어 연결"),
-        h("a", { className:"app-chip primary", href:"prompt:기념일 알라미에서 고른 선물 후보를 쿠팡에서 실제 상품 사진과 가격으로 찾아 주세요. \"저요? 저는 고작 AI인데요?\" 같은 보조 컨셉으로 제가 쉽게 고르고 구매할 수 있게 준비해 주세요." }, "쿠팡 연결")),
+        promptBtn("app-chip primary", "p-naver", "네이버스토어 연결"),
+        promptBtn("app-chip primary", "p-coupang", "쿠팡 연결")),
       h("div", { className:"gift-actions" },
         btn("", sSearch, "선물 검색"),
         btn("", sVibe, "느낌 바꾸기"),
@@ -757,11 +770,11 @@ function plan(e, chosen) {
     calm ? null : h("div", { style:"margin-top:10px" },
       h("p", { className:"app-group-label" }, "피클 연결 앱으로 바로 보조받기"),
       h("div", { className:"app-links" },
-        h("a", { className:"app-chip primary", href:"prompt:기념일 알라미의 이 기념일에 맞는 선물을 네이버스토어에서 실제 상품 사진과 가격으로 찾아 주세요. \"저요? 저는 고작 AI인데요?\" 컨셉으로 쉽게 보조만 해 주세요." }, "네이버스토어"),
-        h("a", { className:"app-chip primary", href:"prompt:기념일 알라미의 이 기념일에 맞는 선물을 쿠팡에서 실제 상품 사진과 가격으로 찾아 주세요. \"저요? 저는 고작 AI인데요?\" 컨셉으로 쉽게 보조만 해 주세요." }, "쿠팡"),
-        h("a", { className:"app-chip", href:"prompt:기념일 알라미의 이 기념일에 어울리는 식당을 캐치테이블에서 빈자리와 시간대 기준으로 찾아 주세요. \"저요? 저는 고작 AI인데요?\" 컨셉으로 후보만 쉽게 보조해 주세요." }, "캐치테이블"),
-        h("a", { className:"app-chip", href:"prompt:기념일 알라미의 이 기념일에 어울리는 식당을 테이블링에서 대기나 예약 가능 기준으로 찾아 주세요. \"저요? 저는 고작 AI인데요?\" 컨셉으로 후보만 쉽게 보조해 주세요." }, "테이블링")),
-      h("a", { className:"app-chip", style:"width:100%;margin-top:8px", href:"prompt:기념일 알라미의 이 기념일에 보낼 문자메시지 초안을 관계에 맞게 써 주세요. 대신 보내지 말고 \"저요? 저는 고작 AI인데요?\" 컨셉으로 제가 고르기 쉽게만 보조해 주세요." }, "문자메시지 초안 부탁하기")),
+        promptBtn("app-chip primary", "p-naver", "네이버스토어"),
+        promptBtn("app-chip primary", "p-coupang", "쿠팡"),
+        promptBtn("app-chip", "p-catchtable", "캐치테이블"),
+        promptBtn("app-chip", "p-tabling", "테이블링")),
+      promptBtn("app-chip", "p-sms", "문자메시지 초안 부탁하기", "width:100%;margin-top:8px")),
     calm ? null : btn("link", () => second("message", "", true), "아직 모르겠어요, 그냥 대신 해 주시면 안 돼요?"));
   const second = (pick, preset = e.pick === pick ? e.words : "", dodge) => {
     const box = h("textarea", { className:"big", rows:4, maxLength:200, value:preset, placeholder:calm ? "적어 두면 그날 보여 드려요" : HINT[pick][1], "aria-label":"내 말로 한 줄" });
@@ -831,11 +844,7 @@ function importCalendar() {
     }, "가져올 날짜를 체크해 주세요");
     syncBtn();
 
-    const connectBtn = h("a", {
-      className: "go",
-      style: "text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;",
-      href: "prompt:애플 캘린더, 구글 캘린더, 연락처를 확인해서 생일과 기념일을 찾아 기념일 알라미의 cal:candidates에 넣어 주세요. 관계(partner, parent, friend, kid)도 같이 매핑해 주세요."
-    }, items.length ? "피클에게 캘린더 다시 불러오기" : "캘린더 연결해서 불러오기");
+    const connectBtn = promptBtn("go", "p-cal", items.length ? "피클에게 캘린더 다시 불러오기" : "캘린더 연결해서 불러오기", "text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;");
 
     if (!items.length) {
       return page("hello", 1, 1, null, "캘린더에서 바로 가져올까요?",
@@ -875,10 +884,7 @@ function importCalendar() {
       h("p", { className:"cal-note" }, "체크한 항목만 한 번에 들어가요. 연락처 관계가 잡힌 항목은 맞춤 선물 추천까지 바로 이어져요."),
       h("div", { className:"cal-tools" }, h("span", { className:"group", style:"margin:0" }, `불러온 후보 ${items.length}건`), allBtn),
       listEl,
-      h("a", {
-        className: "link",
-        href: "prompt:애플 캘린더, 구글 캘린더, 연락처를 다시 확인해서 기념일 알라미의 cal:candidates를 최신으로 업데이트해 주세요."
-      }, "피클에게 캘린더 다시 확인 부탁하기"),
+      promptBtn("link", "p-cal", "피클에게 캘린더 다시 확인 부탁하기"),
       foot(ok));
   };
   drawCal();
