@@ -445,14 +445,30 @@ function styleObj(id, nag) {
   return NAG_STYLES.find(s => s.id === id) || NAG_STYLES.find(s => s.id === (nag ? "escalation" : "gentle"));
 }
 
-function inferRelation(name, kind, note) {
+function inferRelationDetail(name, kind, note) {
   const txt = `${name || ""} ${note || ""}`.toLowerCase();
-  if (/엄마|어머니|아빠|아버지|부모|할머니|할아버지|외할|친할|장모|장인|시어머|시아버|시모|시부|환갑|칠순|팔순|parent|mom|dad|mother|father/.test(txt)) return "parent";
-  if (/결혼|연애|사귄|만남|100일|200일|300일|와이프|아내|남편|배우자|신랑|신부|여친|남친|여자친구|남자친구|자기|애인|wife|husband|spouse|partner|wedding/.test(txt)) return "partner";
-  if (/아기|아들|딸|조카|첫돌|돌잔치|백일|어린이|아이|유치원|초등|baby|kid|child|son|daughter/.test(txt)) return "kid";
-  if (/친구|동료|팀장|대리|과장|부장|대표|선배|후배|동기|직장|회사|friend|colleague|coworker/.test(txt)) return "friend";
-  if (kind === "anniversary") return "partner";
+  if (/결혼|결기|혼인|웨딩|부부|와이프|아내|남편|배우자|신랑|신부|wife|husband|spouse|wedding/.test(txt)) return { key:"partner", label:"부부" };
+  if (/사귄|사귀|연애|커플|만남|만난|100일|200일|300일|여친|남친|여자친구|남자친구|자기|애인|couple|dating/.test(txt)) return { key:"partner", label:"커플" };
+  if (/엄마|어머니|아빠|아버지|부모|할머니|할아버지|외할|친할|장모|장인|시어머|시아버|시모|시부|환갑|칠순|팔순|고희|parent|mom|dad|mother|father/.test(txt)) return { key:"parent", label:"부모님" };
+  if (/아기|아들|딸|조카|첫돌|돌잔치|백일|어린이|아이|유치원|초등|태명|baby|kid|child|son|daughter/.test(txt)) return { key:"kid", label:"아이·조카" };
+  if (/친구|동료|팀장|대리|과장|부장|대표|선배|후배|동기|직장|회사|friend|colleague|coworker/.test(txt)) return { key:"friend", label:"친구·동료" };
+  if (kind === "anniversary") return { key:"partner", label:"커플" };
   return null;
+}
+function inferRelation(name, kind, note) {
+  const d = inferRelationDetail(name, kind, note);
+  return d ? d.key : null;
+}
+function inferImportance(ev) {
+  if (!ev) return { level:"light", label:"가볍게", budget:"all" };
+  const txt = `${ev.label || ev.name || ""} ${ev.contact_note || ""}`.toLowerCase();
+  if (ev.kind === "memorial" || /결혼|결기|환갑|칠순|팔순|고희|첫돌|돌잔치|1000일|10주년|20주년|30주년|wedding/.test(txt)) {
+    return { level:"major", label:"중대 기념일", budget:"b1020" };
+  }
+  if (ev.kind === "anniversary" || ev.track === "milestone" || /100일|200일|300일|사귄|사귀|커플|연애|백일|주년/.test(txt)) {
+    return { level:"milestone", label:"특별 기념일", budget:"b510" };
+  }
+  return { level:"light", label:"가볍게", budget:"all" };
 }
 
 const pad2 = n => String(n).padStart(2, "0");
@@ -1080,7 +1096,9 @@ function giftCategory(vk, name, desc) {
 
 function giftWizard(e, backFn, onPick) {
   const hints = getHistoryHints(e);
-  const state = { who: hints.rel || null, cat: "rec", budget: "all", q: "" };
+  const relDetail = e ? inferRelationDetail(e.label || e.name, e.kind, e.contact_note) : null;
+  const imp = inferImportance(e);
+  const state = { who: hints.rel || (relDetail ? relDetail.key : null), cat: "rec", budget: "all", q: "" };
   const all = flattenAllGifts().map(it => ({
     ...it,
     cat: giftCategory(it.vk, it.name, it.desc)
@@ -1095,6 +1113,16 @@ function giftWizard(e, backFn, onPick) {
       s += 40;
       tag = "관계 맞춤";
       tagCls = "rel";
+    }
+    if (imp.level === "major" && (it.bk === "b1020" || it.bk === "b20")) {
+      s += 28;
+      if (!tag) { tag = "중대 기념일"; tagCls = "rel"; }
+    } else if (imp.level === "milestone" && (it.bk === "b510" || it.bk === "b1020")) {
+      s += 20;
+      if (!tag) { tag = "특별 기념일"; tagCls = "rel"; }
+    } else if (imp.level === "light" && (it.bk === "b3" || it.bk === "b510")) {
+      s += 18;
+      if (!tag) { tag = "가볍게 추천"; tagCls = "rel"; }
     }
     const matchedTok = hints.tokens.find(tok => text.includes(tok));
     if (matchedTok) {
@@ -1222,10 +1250,12 @@ function giftWizard(e, backFn, onPick) {
     qInput.addEventListener("input", () => { state.q = qInput.value; renderFeed(catBox, budBox, gridBox, countEl); });
     renderFeed(catBox, budBox, gridBox, countEl);
 
-    const relTxt = state.who && REL_LABEL[state.who] ? REL_LABEL[state.who] : "미지정";
+    const relTxt = relDetail && state.who === relDetail.key
+      ? relDetail.label
+      : (state.who && REL_LABEL[state.who] ? REL_LABEL[state.who] : "미지정");
     const histTxt = hints.label ? `   이전 ‘${hints.label}’` : "";
     const banner = h("div", { className:"rec-banner" },
-      h("span", {}, h("b", {}, `관계: ${relTxt}`), histTxt ? ` / 이전 기록 ‘${hints.label}’ 반영` : " / 고를수록 취향을 기억해요"),
+      h("span", {}, h("b", {}, `${relTxt} · ${imp.label}`), histTxt ? ` / 이전 ‘${hints.label}’ 반영` : (relDetail ? " / 자동 유추됨" : " / 관계를 골라 주세요")),
       btn("rec-mini-btn", sWho, state.who ? "관계 바꾸기" : "관계 고르기"));
 
     page("done", 1, 1, backFn, `${e ? e.name : "기념일"} 맞춤 선물하기`,
@@ -1309,8 +1339,19 @@ function mealWizard(e, backFn, onPick) {
         const hay = `${sp.name} ${sp.area} ${sp.kw} ${sp.desc}`.toLowerCase();
         let sc = 0;
         const reasons = [];
+        const imp = inferImportance(e);
         if (state.cat !== "all" && sp.cat !== state.cat) sc -= 100;
         if (state.budget !== "all" && sp.budget !== state.budget) sc -= 100;
+        if (imp.level === "major" && (sp.budget === "b1020" || sp.budget === "o20")) {
+          sc += 28;
+          reasons.push("중대 기념일 추천");
+        } else if (imp.level === "milestone" && (sp.budget === "b510" || sp.budget === "b1020")) {
+          sc += 20;
+          reasons.push("특별 기념일 추천");
+        } else if (imp.level === "light" && (sp.budget === "u5" || sp.budget === "b510")) {
+          sc += 18;
+          reasons.push("가볍게 추천");
+        }
         if (qToks.length) {
           const hits = qToks.filter(t => hay.includes(t));
           if (hits.length) { sc += hits.length * 45; reasons.push(`‘${hits[0]}’ 맞춤`); }
