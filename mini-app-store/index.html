@@ -405,13 +405,13 @@ const ALERT_CHANNELS = [
   { id:"todo",     ico:"✅", name:"미리알림",    desc:"챙길 일 자동 등록" }
 ];
 const NAG_STYLES = [
-  { id:"gentle",       name:"조용히 한 번",     sub:"D-1 아침 알림",         timeline:"하루 전 아침에 가볍게 한 번만 알려 드려요.", channels:["push","calendar"], nag:false },
-  { id:"escalation",   name:"점점 세게",        sub:"메일→문자→알람→전화",   timeline:"D-7 메일 브리핑, D-3 문자, D-1 폰 알람, 당일 오전 리마인드 전화로 점점 세게 깨워요.", channels:["mail","sms","alarm","call","push"], nag:true },
-  { id:"countdown",    name:"카운트다운 메일",  sub:"D-14부터 후보 정리",    timeline:"D-14와 D-7에 선물과 식당 후보를 묶어서 메일로 보내 드려요.", channels:["mail","calendar","notion"], nag:false },
-  { id:"morning_call", name:"당일 모닝콜",      sub:"아침 8시 30분 전화",    timeline:"기념일 아침에 전화와 문자 초안으로 확실하게 깨워 드려요.", channels:["call","sms","alarm"], nag:true },
-  { id:"devil",        name:"악라미 총동원",    sub:"D-7부터 전부 울림",     timeline:"악라미 변신! D-7부터 안 챙기면 알람, 문자, 전화, 슬랙까지 총동원해요.", channels:["push","alarm","sms","call","slack","mail"], nag:true },
-  { id:"silent_memo",  name:"캘린더에만 쓱",    sub:"소리 없이 일정 등록",   timeline:"알림은 울리지 않고 캘린더와 노션 체크리스트에만 조용히 적어 둬요.", channels:["calendar","notion"], nag:false },
-  { id:"custom",       name:"직접 정하기",      sub:"피클과 창의적 설계",   timeline:"내가 적은 아이디어대로 피클과 함께 나만의 알람 루틴을 만들어요.", channels:["push"], nag:false }
+  { id:"gentle",       name:"🌱 조용히 한 번",     sub:"D-1 아침 알림",         timeline:"하루 전 아침에 가볍게 한 번만 알려 드려요.", channels:["push","calendar"], nag:false },
+  { id:"escalation",   name:"🔥 점점 세게",        sub:"메일→문자→알람→전화",   timeline:"D-7 메일 브리핑, D-3 문자, D-1 폰 알람, 당일 오전 리마인드 전화로 점점 세게 깨워요.", channels:["mail","sms","alarm","call","push"], nag:true },
+  { id:"countdown",    name:"📬 카운트다운 메일",  sub:"D-14부터 후보 정리",    timeline:"D-14와 D-7에 선물과 식당 후보를 묶어서 메일로 보내 드려요.", channels:["mail","calendar","notion"], nag:false },
+  { id:"morning_call", name:"📞 당일 모닝콜",      sub:"아침 8시 30분 전화",    timeline:"기념일 아침에 전화와 문자 초안으로 확실하게 깨워 드려요.", channels:["call","sms","alarm"], nag:true },
+  { id:"devil",        name:"😈 악라미 총동원",    sub:"D-7부터 전부 울림",     timeline:"악라미 변신! D-7부터 안 챙기면 알람, 문자, 전화, 슬랙까지 총동원해요.", channels:["push","alarm","sms","call","slack","mail"], nag:true },
+  { id:"silent_memo",  name:"📅 캘린더에만 쓱",    sub:"소리 없이 일정 등록",   timeline:"알림은 울리지 않고 캘린더와 노션 체크리스트에만 조용히 적어 둬요.", channels:["calendar","notion"], nag:false },
+  { id:"custom",       name:"✨ 직접 정하기",      sub:"피클과 창의적 설계",   timeline:"내가 적은 아이디어대로 피클과 함께 나만의 알람 루틴을 만들어요.", channels:["push"], nag:false }
 ];
 const DEFAULT_CHANNELS = nag => nag ? ["mail","sms","alarm","call","push"] : ["push","calendar"];
 function normalizeChannels(arr, nag) {
@@ -677,11 +677,8 @@ function clock(m, label = "", devil = false) {
   const size = label.length > 4 ? 40 : label.length > 3 ? 48 : 56;
   const num = label && `<text class="num" x="150" y="${(m === "calm" ? 224 : m === "sleep" ? 230 : 226) + size * .32}" font-size="${m === "calm" ? size * .8 : size}">${label}</text>`;
   const isDev = Boolean(devil && m !== "calm");
-  const horns = isDev ? `<g class="devil-horns"><path d="M86 92 C54 28, 92 10, 120 68 Z" fill="#b8163a" stroke="#2a1019" stroke-width="6" stroke-linejoin="round"/><path d="M90 74 C74 44, 88 34, 102 58 Z" fill="#ff9eb5" opacity=".82"/><ellipse cx="86" cy="38" rx="4.5" ry="8" fill="#fff" opacity=".72" transform="rotate(-18 86 38)"/><path d="M214 92 C246 28, 208 10, 180 68 Z" fill="#b8163a" stroke="#2a1019" stroke-width="6" stroke-linejoin="round"/><path d="M210 74 C226 44, 212 34, 198 58 Z" fill="#ff9eb5" opacity=".82"/><ellipse cx="214" cy="38" rx="4.5" ry="8" fill="#fff" opacity=".72" transform="rotate(18 214 38)"/></g>` : "";
-  const face = isDev ? `<g class="devil-face"><path d="M108 128 L138 142" stroke="#2a1019" stroke-width="7" stroke-linecap="round"/><path d="M192 128 L162 142" stroke="#2a1019" stroke-width="7" stroke-linecap="round"/><path d="M132 178 Q150 192 168 176" fill="none" stroke="#2a1019" stroke-width="5" stroke-linecap="round"/><path d="M161 180 L165 189 L169 178 Z" fill="#fff" stroke="#2a1019" stroke-width="2" stroke-linejoin="round"/></g>` : "";
-  const tail = isDev ? `<g class="devil-tail"><path d="M222 212 C276 228, 294 180, 268 148" fill="none" stroke="#b8163a" stroke-width="12" stroke-linecap="round"/><path d="M222 212 C276 228, 294 180, 268 148" fill="none" stroke="#2a1019" stroke-width="4" stroke-linecap="round" opacity=".28"/><path d="M268 148 L252 134 L282 132 Z" fill="#b8163a" stroke="#2a1019" stroke-width="4.5" stroke-linejoin="round"/></g>` : "";
-  const bodyCls = isDev ? ' class="devil-body"' : "";
-  return svg(`<g class="c">${tail}<image href="${IMG[m]}" width="300" height="300"${bodyCls}/>${horns}${face}${num || ""}</g>`, "0 0 300 300");
+  const src = isDev ? (m === "ring" ? "img/akrami-ring.webp" : "img/akrami-idle.webp") : IMG[m];
+  return svg(`<g class="c"><image href="${src}" width="300" height="300"/>${num || ""}</g>`, "0 0 300 300");
 }
 
 /* ── 하는 말 & 다양한 행동 ── */
@@ -796,10 +793,10 @@ function show(id) { at = id; poke = 0; draw(); scrollTo({ top:0, behavior:"smoot
 function openSettings() {
   const o = (t, fn, c = "") => btn(c, fn, t);
   sheet.replaceChildren(
-    h("h2", {}, "설정"),
+    h("h2", {}, "⚙️ 설정"),
     h("div", { className:"opts" },
-      o("캘린더에서 가져오기", () => { sheet.close(); importCalendar(); }),
-      o(S.paused ? "멈춘 알림 다시 켜기" : "알림 모두 멈추기", () => act("pause", { paused:!S.paused }, () => toast(S.paused ? "알림을 모두 멈췄어요." : "알림을 다시 켰어요.")))
+      o("📅 캘린더", () => { sheet.close(); importCalendar(); }),
+      o(S.paused ? "▶️ 알림 켜기" : "⏸️ 알림 멈춤", () => act("pause", { paused:!S.paused }, () => toast(S.paused ? "알림을 모두 멈췄어요." : "알림을 다시 켰어요.")))
     )
   );
   sheet.showModal();
@@ -821,14 +818,14 @@ function later(e) {
   const open = e.status === "open", near = open && e.nag && e.days <= 7;
   const o = (t, fn, c = "") => btn(c, fn, t);
   sheet.replaceChildren(h("h2", {}, e.label), h("div", { className:"opts" },
-    near && new Date().getHours() < 19 ? o("저녁에 다시", () => act("snooze", { id:e.id, until:"evening" }, () => toast("오늘 저녁 7시에 다시 알려 드릴게요."))) : null,
-    near ? o("내일 다시", () => act("snooze", { id:e.id, until:"tomorrow" }, () => toast("내일 오전 10시에 다시 알려 드릴게요."))) : null,
-    open && !e.pick ? o("이미 챙겼어요", () => finish(e)) : null,
-    open ? o("이번엔 패스", () => act("close", { id:e.id, status:"skipped" })) : null,
-    open ? null : o("되돌리기", () => act("close", { id:e.id, status:"open" })),
-    o("알림 방식 세팅", () => { sheet.close(); editAlarms(e); }),
-    o("날짜 수정하기", () => { sheet.close(); add(e); }),
-    o("삭제", ev => { const b = ev.currentTarget; if (b.dataset.sure) return act("events/delete", { id:e.id }, () => { at = null; }); b.dataset.sure = 1; b.textContent = "진짜요? 한 번 더 누르면 삭제"; }, "hot")));
+    near && new Date().getHours() < 19 ? o("🌙 저녁에", () => act("snooze", { id:e.id, until:"evening" }, () => toast("오늘 저녁 7시에 다시 알려 드릴게요."))) : null,
+    near ? o("☀️ 내일에", () => act("snooze", { id:e.id, until:"tomorrow" }, () => toast("내일 오전 10시에 다시 알려 드릴게요."))) : null,
+    open && !e.pick ? o("✅ 챙김", () => finish(e)) : null,
+    open ? o("⏭️ 패스", () => act("close", { id:e.id, status:"skipped" })) : null,
+    open ? null : o("↩️ 되돌리기", () => act("close", { id:e.id, status:"open" })),
+    o("🔔 알림", () => { sheet.close(); editAlarms(e); }),
+    o("📅 날짜", () => { sheet.close(); add(e); }),
+    o("🗑️ 삭제", ev => { const b = ev.currentTarget; if (b.dataset.sure) return act("events/delete", { id:e.id }, () => { at = null; }); b.dataset.sure = 1; b.textContent = "진짜요? 한 번 더 탭"; }, "hot")));
   const kids = sheet.querySelectorAll(".opts button"); if (kids.length % 2) kids[kids.length - 1].classList.add("full");
   sheet.showModal();
 }
@@ -1217,9 +1214,9 @@ function giftWizard(e, backFn, onPick) {
       countEl,
       gridBox,
       h("div", { className:"gift-actions" },
-        btn("", sGuided, "예산과 느낌으로 좁히기"),
-        btn("", () => onPick(state.q.trim() || "직접 고른 선물"), "직접 적고 넘어가기")),
-      promptBtn("link", "p-gift-custom", "피클과 창의적인 선물 같이 정하기"),
+        btn("", sGuided, "🎯 좁히기"),
+        btn("", () => onPick(state.q.trim() || "직접 고른 선물"), "✍️ 직접")),
+      promptBtn("link", "p-gift-custom", "💬 피클과 창의적인 선물 상의"),
       h("div", { className:"brand-row", style:"justify-content:center;margin-top:8px" },
         brandPill("naver", true, e ? e.label : "기념일 선물"),
         brandPill("coupang", true, e ? e.label : "기념일 선물")));
@@ -1501,8 +1498,8 @@ function cardMaker(e, backFn, onPick) {
   let msg = "";
   const drawCard = () => {
     const typeRow = h("div", { className:"card-type-row" },
-      btn("card-type-btn" + (cType === "image" ? " on" : ""), () => { cType = "image"; drawCard(); }, "🖼️ 이미지 카드"),
-      btn("card-type-btn" + (cType === "video" ? " on" : ""), () => { cType = "video"; drawCard(); }, "🎬 영상 카드"));
+      btn("card-type-btn" + (cType === "image" ? " on" : ""), () => { cType = "image"; drawCard(); }, "🖼️ 이미지"),
+      btn("card-type-btn" + (cType === "video" ? " on" : ""), () => { cType = "video"; drawCard(); }, "🎬 영상"));
     const box = h("textarea", { className:"big", rows:3, maxLength:160, value:msg, placeholder:cType === "image" ? "카드에 담을 분위기나 문구를 적어 주세요" : "짧은 영상 카드에 담을 장면이나 문구를 적어 주세요" });
     const guide = h("p", { className:"next-hint" });
     const ok = btn("go", () => {
@@ -1807,8 +1804,8 @@ function add(e) {
         return b;
       };
       const detailToggle = btn("fold-btn", () => { showDetail = !showDetail; renderMode(); },
-        h("span", {}, "세부 알림 설정"),
-        h("small", {}, `${st.name} (${selCh.size}채널) ${showDetail ? "접기" : "열기"}`));
+        h("span", {}, "⚙️ 세부 설정"),
+        h("small", {}, `${st.name} (${selCh.size}) ${showDetail ? "▴" : "▾"}`));
       const customInput = showDetail ? h("input", { className:"custom-alarm-box", value:v.custom_alarm || "", maxLength:120, placeholder:"직접 적기 (예: D-3 수수께끼 메일, 당일 아침 응원 전화)" }) : null;
       if (customInput) customInput.addEventListener("input", () => { v.custom_alarm = customInput.value; });
       const detailBox = showDetail ? h("div", { className:"al-sec" },
