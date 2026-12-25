@@ -108,9 +108,10 @@ dialog { border:0; padding:0; color:var(--text); background:var(--paper); max-wi
 .save-sub-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:8px; margin-top:12px; }
 .save-sub-btn { min-height:44px; padding:10px 12px; border-radius:14px; background:var(--soft); color:var(--fg); font-size:13.5px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:5px; }
 .save-sub-btn:active { transform:scale(.97); }
-.save-foot { display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:8px; align-items:stretch; }
-.save-foot .big-pickle-btn { margin-top:0; min-height:52px; padding:12px 10px; font-size:14.5px; border-radius:16px; }
-.save-foot .save-quiet { width:100%; min-height:52px; border-radius:16px; background:var(--soft); color:var(--fg); font-size:14.5px; font-weight:700; }
+.save-foot { width:100%; flex:1; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:stretch; }
+.save-foot > :only-child { grid-column:1 / -1; }
+.save-foot .big-pickle-btn { margin-top:0; width:100%; min-height:52px; padding:12px 10px; font-size:14.5px; border-radius:16px; white-space:nowrap; }
+.save-foot .save-quiet { width:100%; min-height:52px; padding:12px 10px; border-radius:16px; background:var(--soft); color:var(--fg); font-size:14.5px; font-weight:700; white-space:nowrap; }
 .save-foot .save-quiet:disabled { opacity:.45; }
 .save-foot .save-quiet.ready { background:#2a1a22; color:#fff; }
 .flow-devil .foot .go.ready { background:#c81e3f; box-shadow:0 8px 20px rgba(200,30,63,.30); }
