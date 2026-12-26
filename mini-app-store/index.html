@@ -1119,7 +1119,7 @@ function openDefaultAlarm() {
           if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
           else selCh.add(c.id);
           drawDef();
-        }, `${c.ic || ""} ${c.name}`.trim())));
+        }, `${c.ico || ""} ${c.name}`.trim())));
     const ok = btn("go ready", () => {
       const cfg = { nag_style: selStyle, nag: isDev || selStyle === "escalation", channels: Array.from(selCh) };
       saveDefaultAlarm(cfg);
@@ -1230,12 +1230,12 @@ function setupWizard() {
           `${(NAG_STYLES.find(x => x.id === selStyle) || {}).timeline || ""}`),
         h("div", { className:"sw-ch-row" },
           ["push", "alarm", "mail", "sms", "call", "calendar"].map(cid => {
-            const c = ALERT_CHANNELS.find(x => x.id === cid) || { id:cid, name:cid, ic:"" };
+            const c = ALERT_CHANNELS.find(x => x.id === cid) || { id:cid, name:cid, ico:"" };
             return btn("sw-ch-chip" + (selCh.has(cid) ? " on" : ""), () => {
               if (selCh.has(cid) && selCh.size > 1) selCh.delete(cid);
               else selCh.add(cid);
               drawGroup();
-            }, `${c.ic || ""} ${c.name}`.trim());
+            }, `${c.ico || ""} ${c.name}`.trim());
           })));
 
       const customEls = customs.map((c, idx) => {
