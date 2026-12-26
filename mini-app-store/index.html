@@ -1224,6 +1224,11 @@ function setupWizard() {
           btn("sw-al-card" + (isDev ? " on-ak" : ""), () => { selStyle = "devil"; drawGroup(); },
             h("b", {}, "악라미 (지독하게)"), h("span", {}, "D-7부터 매일 확실하게"))),
         h("div", { className:"sw-ch-row" },
+          NAG_STYLES.filter(x => x.id !== "gentle" && x.id !== "devil").map(x =>
+            btn("sw-ch-chip" + (selStyle === x.id ? " on" : ""), () => { selStyle = x.id; drawGroup(); }, x.name))),
+        h("p", { className:"next-hint", style:"margin:4px 0 2px;text-align:left;" },
+          `${(NAG_STYLES.find(x => x.id === selStyle) || {}).timeline || ""}`),
+        h("div", { className:"sw-ch-row" },
           ["push", "alarm", "mail", "sms", "call", "calendar"].map(cid => {
             const c = ALERT_CHANNELS.find(x => x.id === cid) || { id:cid, name:cid, ic:"" };
             return btn("sw-ch-chip" + (selCh.has(cid) ? " on" : ""), () => {
