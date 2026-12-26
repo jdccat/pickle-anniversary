@@ -117,7 +117,10 @@ dialog { border:0; padding:0; color:var(--text); background:var(--paper); max-wi
 .tile { position:relative; overflow:hidden; min-height:126px; border-radius:26px; color:var(--ink); padding:16px 18px; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; font-weight:800; font-size:18px; text-align:left; transition:transform .12s; }
 .tile img { position:absolute; right:4px; bottom:0; width:102px; height:102px; }
 .tile.wide { min-height:0; width:100%; flex-direction:row; align-items:center; justify-content:flex-start; gap:14px; padding:14px 18px; margin-bottom:12px; line-height:1.35; }
-.tile.wide img { position:static; flex:none; width:84px; height:84px; margin:-6px 0; } .tile.wide svg { flex:none; width:96px; height:96px; margin:-8px 0 -8px -6px; } .tile small { display:block; font-size:14px; font-weight:500; margin-top:2px; }
+.tile.wide img { position:static; flex:none; width:84px; height:84px; margin:-6px 0; } .tile.wide svg { flex:none; width:96px; height:96px; margin:-8px 0 -8px -6px; }
+.tile.wide .disc { flex:none; width:54px; height:54px; border-radius:16px; display:grid; place-items:center; overflow:hidden; }
+.tile.wide .disc img, .tile.wide .disc svg { width:34px; height:34px; margin:0; position:static; }
+.tile.wide > span:not(.disc) { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; text-align:left; } .tile small { display:block; font-size:13.5px; font-weight:500; margin-top:2px; opacity:.78; }
 .tile[aria-pressed=true] { box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--text); }
 .big { width:100%; border:0; border-radius:22px; background:var(--soft); padding:18px 20px; font-size:21px; font-weight:700; line-height:1.4; resize:none; }
 .big::placeholder { color:var(--sub); opacity:1; font-weight:500; } .big:focus { outline:3px solid var(--text); outline-offset:0; }
@@ -868,7 +871,11 @@ function stage(e) {
   const more = () => btn("round", () => later(e), line("M4 12h.01M12 12h.01M20 12h.01"));
   const named = b => { b.setAttribute("aria-label", "다른 선택"); return b; };
   let acts;
-  if (!e) acts = [h("div", { className:"pair" }, btn("go", () => add(), "하나 맡겨 보기")), btn("link", () => importCalendar(), "캘린더에서 체크해 가져오기")];
+  if (!e) acts = [
+    h("div", { className:"pair" }, btn("go", () => setupWizard(), "소중한 사람 첫 세팅")),
+    btn("link", () => add(), "하나만 직접 추가하기"),
+    btn("link", () => importCalendar(), "캘린더에서 개인 일정만 가져오기")
+  ];
   else if (e.status !== "open") {
     const nx = S.events.find(x => x !== e && x.status === "open");
     acts = [h("div", { className:"pair" }, nx ? btn("go", () => show(nx.id), `다음은 ${nx.label}`) : btn("go", () => add(), "또 맡기기"), named(more()))];
@@ -977,12 +984,91 @@ function openSeasonalDays() {
   };
   drawSeason();
 }
+function setupWizard() {
+  const rows = [
+    { key:"spouse", title:"배우자 또는 연인", namePh:"예: 와이프, 남친 이름", rel:"partner", dLabel:"생일", dKind:"birthday", eLabel:"결혼한 날/사귄 날", eKind:"anniversary", eName:"결혼기념일" },
+    { key:"mom", title:"엄마", namePh:"예: 엄마", rel:"parent", dLabel:"생신", dKind:"birthday", eLabel:"", eKind:"", eName:"" },
+    { key:"dad", title:"아빠", namePh:"예: 아빠", rel:"parent", dLabel:"생신", dKind:"birthday", eLabel:"", eKind:"", eName:"" },
+    { key:"kid", title:"아이 또는 조카", namePh:"예: 우리 아기 이름", rel:"kid", dLabel:"생일", dKind:"birthday", eLabel:"", eKind:"", eName:"" }
+  ];
+  const st = rows.map(r => ({ ...r, name:"", date:"", extra:"" }));
+
+  const cards = st.map(r => {
+    const nIn = h("input", { className:"gift-search", type:"text", placeholder:r.namePh, style:"margin-top:6px" });
+    const dIn = h("input", { type:"date", style:"width:100%;height:42px;padding:0 10px;border:1.5px solid rgba(47,43,120,.14);border-radius:10px;background:#fff;color:var(--ink);font:600 14px/1 var(--body);margin-top:6px" });
+    nIn.oninput = () => { r.name = nIn.value.trim(); };
+    dIn.onchange = () => { r.date = dIn.value; };
+    let extraEl = null;
+    if (r.eLabel) {
+      const eIn = h("input", { type:"date", style:"width:100%;height:42px;padding:0 10px;border:1.5px solid rgba(47,43,120,.14);border-radius:10px;background:#fff;color:var(--ink);font:600 14px/1 var(--body);margin-top:4px" });
+      eIn.onchange = () => { r.extra = eIn.value; };
+      extraEl = h("div", { style:"margin-top:8px" },
+        h("label", { style:"font-size:12px;font-weight:700;opacity:.7" }, `${r.eLabel} (선택)`),
+        eIn);
+    }
+    return h("div", { style:"padding:12px 14px;border:1.5px solid rgba(47,43,120,.1);border-radius:16px;background:#fff;margin-bottom:10px" },
+      h("div", { style:"font-size:14.5px;font-weight:800;color:var(--ink)" }, r.title),
+      nIn,
+      h("label", { style:"display:block;font-size:12px;font-weight:700;opacity:.7;margin-top:8px" }, r.dLabel),
+      dIn,
+      extraEl);
+  });
+
+  const ok = btn("go ready", async () => {
+    ok.disabled = true;
+    const existing = new Set((S.events || []).map(x => x.name));
+    let added = 0;
+    for (const r of st) {
+      const baseName = r.name || (r.key === "mom" || r.key === "dad" ? r.title : "");
+      if (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && baseName) {
+        const [yy, mm, dd] = r.date.split("-").map(Number);
+        if (!existing.has(baseName)) {
+          await call("events", {
+            name: baseName, kind: r.dKind, track: "yearly", calendar: "solar",
+            year: yy, month: mm, day: dd,
+            nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+            custom_alarm: "", relation: r.rel, contact_note: r.title
+          });
+          existing.add(baseName);
+          added++;
+        }
+      }
+      if (r.extra && /^\d{4}-\d{2}-\d{2}$/.test(r.extra)) {
+        const [yy, mm, dd] = r.extra.split("-").map(Number);
+        const evName = r.eName || "결혼기념일";
+        if (!existing.has(evName)) {
+          await call("events", {
+            name: evName, kind: r.eKind, track: "milestone", calendar: "solar",
+            year: yy, month: mm, day: dd,
+            nag: r.rel === "partner", nag_style: r.rel === "partner" ? "escalation" : "gentle",
+            channels: ["push", "calendar"],
+            custom_alarm: "", relation: r.rel, contact_note: baseName || r.title
+          });
+          existing.add(evName);
+          added++;
+        }
+      }
+    }
+    if (!added) { ok.disabled = false; toast("날짜를 하나 이상 입력해 주세요!"); return; }
+    await load();
+    flow.close();
+    toast(`소중한 날짜 ${added}건을 한 번에 저장했어요!`);
+  }, "입력한 날짜 한 번에 저장하기");
+
+  page("hello", 1, 1, null, "소중한 사람과 날짜를 먼저 채워 둘까요?",
+    h("div", { className:"al-sec" },
+      h("p", { className:"next-hint", style:"margin:0 0 10px" }, "채운 항목만 깔끔하게 저장돼요. 나중에 언제든 수정할 수 있어요."),
+      cards),
+    foot(ok));
+}
+
 function openSettings() {
   sheet.replaceChildren(
     h("h2", {}, "⚙️ 전체 설정"),
     h("div", { className:"menu-list" },
+      menuRow("💝", "소중한 사람 첫 세팅", "배우자, 연인, 부모님, 아이 날짜를 한 번에 채워요", () => { sheet.close(); setupWizard(); }),
       menuRow("🎉", "시즌 기념일 한 번에 담기", "발렌타인, 화이트데이, 어버이날, 빼빼로데이를 골라 넣어요", () => { sheet.close(); openSeasonalDays(); }),
-      menuRow("📅", "캘린더에서 가져오기", "구글과 애플 캘린더의 생일과 기념일을 골라 추가해요", () => { sheet.close(); importCalendar(); }),
+      menuRow("📅", "캘린더에서 가져오기", "구글과 애플 캘린더의 개인 생일과 기념일만 불러와요", () => { sheet.close(); importCalendar(); }),
       menuRow(S.paused ? "▶️" : "⏸️",
         S.paused ? "모든 알림 다시 켜기" : "모든 알림 잠시 멈추기",
         S.paused ? "지금 일시정지 상태예요. 누르면 다시 챙겨요" : "기념일은 그대로 두고 알림만 잠깐 쉬어요",
