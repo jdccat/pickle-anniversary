@@ -82,6 +82,15 @@ svg { display:block; }
 .sw-del-btn { border:0; background:none; color:#c5221f; font:700 12.5px/1 var(--body); cursor:pointer; padding:4px 6px; }
 .sw-add-btn { width:100%; min-height:44px; border:1.5px dashed rgba(47,43,120,.22); border-radius:14px; background:transparent; color:var(--ink); font:700 14px/1 var(--body); cursor:pointer; }
 .sw-add-btn:active { background:rgba(47,43,120,.05); }
+.sw-alarm-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.sw-al-card { padding:11px 10px; border:1.5px solid rgba(47,43,120,.12); border-radius:14px; background:#fbfaf8; color:var(--ink); text-align:center; cursor:pointer; display:flex; flex-direction:column; gap:3px; transition:all .15s ease; }
+.sw-al-card b { font-size:14px; font-weight:800; }
+.sw-al-card span { font-size:11.5px; opacity:.68; }
+.sw-al-card.on-ang { border-color:#ff5a36; background:#fff6f3; color:#c83a1d; }
+.sw-al-card.on-ak { border-color:#c81e3f; background:#fff0f3; color:#9e1432; }
+.sw-ch-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.sw-ch-chip { padding:6px 10px; border:1.5px solid rgba(47,43,120,.12); border-radius:999px; background:#fff; color:var(--ink); font:600 12.5px/1 var(--body); cursor:pointer; }
+.sw-ch-chip.on { border-color:var(--ink); background:var(--ink); color:#fff; }
 .acts { width:100%; max-width:400px; margin-top:22px; display:grid; gap:10px; }
 .pair { display:flex; gap:10px; }
 .go { flex:1; min-height:60px; border-radius:20px; background:var(--btn); color:var(--btn-fg); font-weight:800; font-size:18px; padding:0 18px; transition:transform .12s; }
@@ -1027,6 +1036,60 @@ function swDateValid(obj) {
   if (!isValidYear(y) || m < 1 || m > 12 || d < 1 || d > 31) return false;
   return obj.calendar !== "solar" || validIsoDate(y, m, d);
 }
+function getDefaultAlarm() {
+  try {
+    const raw = localStorage.getItem("cfg:default_alarm");
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        nag_style: p.nag_style || "gentle",
+        nag: Boolean(p.nag),
+        channels: Array.isArray(p.channels) && p.channels.length ? p.channels : ["push", "calendar"]
+      };
+    }
+  } catch (_) {}
+  return { nag_style:"gentle", nag:false, channels:["push", "calendar"] };
+}
+function saveDefaultAlarm(cfg) {
+  try { localStorage.setItem("cfg:default_alarm", JSON.stringify(cfg)); } catch (_) {}
+}
+function openDefaultAlarm() {
+  const cur = getDefaultAlarm();
+  let selStyle = cur.nag_style;
+  const selCh = new Set(cur.channels);
+  const drawDef = () => {
+    const isDev = selStyle === "devil";
+    const styleBtns = h("div", { className:"sw-alarm-row" },
+      btn("sw-al-card" + (!isDev ? " on-ang" : ""), () => { selStyle = "gentle"; drawDef(); },
+        h("b", {}, "앙라미 (가볍게)"), h("span", {}, "D-1에 부드럽게 한 번")),
+      btn("sw-al-card" + (isDev ? " on-ak" : ""), () => { selStyle = "devil"; drawDef(); },
+        h("b", {}, "악라미 (지독하게)"), h("span", {}, "D-7부터 매일 확실하게")));
+    const moreStyles = h("div", { className:"sw-ch-row" },
+      NAG_STYLES.filter(x => x.id !== "gentle" && x.id !== "devil").map(x =>
+        btn("sw-ch-chip" + (selStyle === x.id ? " on" : ""), () => { selStyle = x.id; drawDef(); }, x.name)));
+    const chGrid = h("div", { className:"sw-ch-row" },
+      ALERT_CHANNELS.map(c =>
+        btn("sw-ch-chip" + (selCh.has(c.id) ? " on" : ""), () => {
+          if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
+          else selCh.add(c.id);
+          drawDef();
+        }, `${c.ic || ""} ${c.name}`.trim())));
+    const ok = btn("go ready", () => {
+      const cfg = { nag_style: selStyle, nag: isDev || selStyle === "escalation", channels: Array.from(selCh) };
+      saveDefaultAlarm(cfg);
+      flow.close();
+      toast("기본 알림 방식을 저장했어요!");
+    }, "기본 알림 방식 저장하기");
+    page(isDev ? "ring" : "ready", 1, 1, null, "새로 추가할 때 기본으로 쓸 알림 방식이에요",
+      h("div", { className:"al-sec" },
+        h("div", { className:"sw-card" },
+          h("div", { className:"sw-field" }, h("label", {}, "알림 강도"), styleBtns, moreStyles),
+          h("div", { className:"sw-field" }, h("label", {}, "받을 채널 (복수 선택)"), chGrid))),
+      foot(ok));
+    flow.classList.toggle("flow-devil", isDev);
+  };
+  drawDef();
+}
 function setupWizard() {
   const GROUPS = [
     { key:"spouse", bg:"#ffe3ec", stroke:"#d9386a", icon:"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8Z", title:"부부", sub:"배우자 생일과 결혼기념일", namePh:"예: 와이프, 남편 이름", rel:"partner", dLabel:"배우자 생일", eLabel:"결혼기념일 (선택)", eName:"결혼기념일" },
@@ -1037,24 +1100,30 @@ function setupWizard() {
   ];
 
   const openGroup = g => {
+    const defA = getDefaultAlarm();
     let nm = (g.key === "mom" || g.key === "dad") ? g.title : "";
+    let selStyle = defA.nag_style || (g.key === "spouse" ? "devil" : "gentle");
+    const selCh = new Set(defA.channels || ["push", "calendar"]);
     const mainD = { year:"", month:"", day:"", calendar:"solar" };
     const extraD = g.eLabel ? { year:"", month:"", day:"", calendar:"solar" } : null;
     const customs = [];
 
     const drawGroup = () => {
+      const isDev = selStyle === "devil";
       const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
       const ok = btn("go", async () => {
         const baseName = (nm || "").trim();
         if (!baseName || !swDateValid(mainD)) return;
         ok.disabled = true;
         const existing = new Set((S.events || []).map(x => x.name));
+        const chArr = Array.from(selCh);
+        const nagFlag = isDev || selStyle === "escalation";
         let added = 0;
         if (!existing.has(baseName)) {
           await call("events", {
             name: baseName, kind: "birthday", track: "yearly", calendar: mainD.calendar,
             year: Number(mainD.year), month: Number(mainD.month), day: Number(mainD.day),
-            nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+            nag: nagFlag, nag_style: selStyle, channels: chArr,
             custom_alarm: "", relation: g.rel, contact_note: g.title
           });
           existing.add(baseName);
@@ -1066,7 +1135,7 @@ function setupWizard() {
             await call("events", {
               name: evName, kind: "anniversary", track: "milestone", calendar: extraD.calendar,
               year: Number(extraD.year), month: Number(extraD.month), day: Number(extraD.day),
-              nag: true, nag_style: "escalation", channels: ["push", "calendar"],
+              nag: nagFlag, nag_style: selStyle, channels: chArr,
               custom_alarm: "", relation: g.rel, contact_note: baseName
             });
             existing.add(evName);
@@ -1079,13 +1148,14 @@ function setupWizard() {
           await call("events", {
             name: cName, kind: "anniversary", track: "milestone", calendar: c.date.calendar,
             year: Number(c.date.year), month: Number(c.date.month), day: Number(c.date.day),
-            nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+            nag: nagFlag, nag_style: selStyle, channels: chArr,
             custom_alarm: "", relation: g.rel, contact_note: baseName
           });
           existing.add(cName);
           added++;
         }
         await load();
+        flow.classList.remove("flow-devil");
         toast(added ? `${g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
         showPicker();
       }, "저장하고 다른 관계 고르기");
@@ -1097,6 +1167,23 @@ function setupWizard() {
       };
       nIn.oninput = () => { nm = nIn.value; sync(); };
       sync();
+
+      const alarmPicker = h("div", { className:"sw-field" },
+        h("label", {}, "어떻게 깨워 드릴까요? (핵심)"),
+        h("div", { className:"sw-alarm-row" },
+          btn("sw-al-card" + (!isDev ? " on-ang" : ""), () => { selStyle = "gentle"; drawGroup(); },
+            h("b", {}, "앙라미 (가볍게)"), h("span", {}, "D-1에 부드럽게 한 번")),
+          btn("sw-al-card" + (isDev ? " on-ak" : ""), () => { selStyle = "devil"; drawGroup(); },
+            h("b", {}, "악라미 (지독하게)"), h("span", {}, "D-7부터 매일 확실하게"))),
+        h("div", { className:"sw-ch-row" },
+          ["push", "alarm", "mail", "sms", "call", "calendar"].map(cid => {
+            const c = ALERT_CHANNELS.find(x => x.id === cid) || { id:cid, name:cid, ic:"" };
+            return btn("sw-ch-chip" + (selCh.has(cid) ? " on" : ""), () => {
+              if (selCh.has(cid) && selCh.size > 1) selCh.delete(cid);
+              else selCh.add(cid);
+              drawGroup();
+            }, `${c.ic || ""} ${c.name}`.trim());
+          })));
 
       const customEls = customs.map((c, idx) => {
         const clIn = h("input", { type:"text", value:c.label, placeholder:"예: 프로포즈한 날, 처음 만난 날" });
@@ -1114,15 +1201,17 @@ function setupWizard() {
         drawGroup();
       }, "+ 기념할 날 직접 추가");
 
-      page("hello", 2, 2, showPicker, `${g.title} 날짜를 입력해 볼까요?`,
+      page(isDev ? "ring" : "hello", 2, 2, showPicker, `${g.title} 날짜와 알림을 정해 볼까요?`,
         h("div", { className:"al-sec", style:"overflow-x:hidden;min-width:0;" },
           h("div", { className:"sw-card" },
             h("div", { className:"sw-field" }, h("label", {}, "이름 또는 호칭"), nIn),
+            alarmPicker,
             h("div", { className:"sw-field" }, h("label", {}, g.dLabel), swDatePicker(mainD, sync)),
             extraD ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), swDatePicker(extraD, sync)) : null,
             ...customEls,
             addCustomBtn)),
         foot(ok));
+      flow.classList.toggle("flow-devil", isDev);
     };
     drawGroup();
   };
@@ -1156,9 +1245,12 @@ function setupWizard() {
 }
 
 function openSettings() {
+  const def = getDefaultAlarm();
+  const defName = def.nag_style === "devil" ? "악라미 (지독하게)" : styleObj(def.nag_style, def.nag).name;
   sheet.replaceChildren(
     h("h2", {}, "⚙️ 전체 설정"),
     h("div", { className:"menu-list" },
+      menuRow("🔔", "기본 알림 방식", `${defName}, ${def.channels.length}채널 (새 기념일 기본값)`, () => { sheet.close(); openDefaultAlarm(); }),
       menuRow("💝", "소중한 사람과 날짜 관리", "부부, 연인, 엄마, 아빠, 아이별로 날짜를 추가해요", () => { sheet.close(); setupWizard(); }),
       menuRow("🎉", "시즌 기념일 한 번에 담기", "발렌타인, 화이트데이, 어버이날, 빼빼로데이를 골라 넣어요", () => { sheet.close(); openSeasonalDays(); }),
       menuRow("📅", "캘린더에서 가져오기", "구글과 애플 캘린더의 개인 생일과 기념일만 불러와요", () => { sheet.close(); importCalendar(); }),
