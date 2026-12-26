@@ -943,12 +943,12 @@ function stage(e) {
   const named = b => { b.setAttribute("aria-label", "다른 선택"); return b; };
   let acts;
   if (!e) acts = [
-    h("div", { className:"pair" }, btn("go", () => setupWizard(), "하나 맡겨 보기")),
+    h("div", { className:"pair" }, btn("go", () => openAddPicker(), "하나 맡겨 보기")),
     btn("link", () => importCalendar(), "캘린더 불러오기")
   ];
   else if (e.status !== "open") {
     const nx = S.events.find(x => x !== e && x.status === "open");
-    acts = [h("div", { className:"pair" }, nx ? btn("go", () => show(nx.id), `다음은 ${nx.label}`) : btn("go", () => add(), "또 맡기기"), named(more()))];
+    acts = [h("div", { className:"pair" }, nx ? btn("go", () => show(nx.id), `다음은 ${nx.label}`) : btn("go", () => openAddPicker(), "또 맡기기"), named(more()))];
   }
   else if (e.pick) {
     acts = [btn("ticket", () => plan(e, e.pick), pic(e.pick), h("span", {}, stripPrice(e.words))), h("div", { className:"pair" }, slider(e), named(more()))];
@@ -1330,6 +1330,15 @@ function setupWizard() {
   showPicker();
 }
 
+function openAddPicker() {
+  sheet.replaceChildren(
+    h("h2", {}, "어떻게 추가할까요?"),
+    h("div", { className:"menu-list" },
+      menuRow("💝", "관계로 추가하기", "부부, 연인, 엄마, 아빠, 아이별로 묶어서 추가하고 관리해요", () => { sheet.close(); setupWizard(); }),
+      menuRow("📅", "날짜로 추가하기", "생일, 기념일, 기일 하나만 빠르게 입력해요", () => { sheet.close(); add(); })));
+  if (sheet.showModal) sheet.showModal();
+  else sheet.setAttribute("open", "");
+}
 function openSettings() {
   const def = getDefaultAlarm();
   const defName = def.nag_style === "devil" ? "악라미 (지독하게)" : styleObj(def.nag_style, def.nag).name;
@@ -1353,7 +1362,7 @@ function draw() {
   const list = S.events, e = list.find(x => x.id === at) || list.find(x => x.status === "open") || list[0];
   at = e ? e.id : null;
   const rest = list.filter(x => x !== e);
-  const plus = btn("plus", () => add(), line("M12 5v14M5 12h14"), "추가");
+  const plus = btn("plus", () => openAddPicker(), line("M12 5v14M5 12h14"), "추가");
   const gear = btn("settings-btn", () => openSettings(), line("M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"));
   gear.setAttribute("aria-label", "설정");
   $("#app").replaceChildren(stage(e), e ? h("section", { className:"list" }, h("div", { className:"wrap" },
