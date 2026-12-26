@@ -673,7 +673,38 @@ function writeEvent(o) {
   try { localStorage.setItem(STORE_PREFIX + o.id, JSON.stringify(o)); } catch {}
 }
 function deleteEvent(id) {
-  try { localStorage.removeItem(STORE_PREFIX + id); } catch {}
+  try {
+    localStorage.removeItem(STORE_PREFIX + id);
+    const qRaw = localStorage.getItem("req:queue");
+    if (qRaw) {
+      const q = JSON.parse(qRaw);
+      if (Array.isArray(q)) {
+        let changed = false;
+        q.forEach(item => {
+          if (item && item.event_id === id && item.status === "pending") {
+            item.status = "canceled";
+            changed = true;
+          }
+        });
+        if (changed) localStorage.setItem("req:queue", JSON.stringify(q));
+      }
+    }
+    const lRaw = localStorage.getItem(LOG_KEY);
+    if (lRaw) {
+      const logs = JSON.parse(lRaw);
+      if (Array.isArray(logs)) {
+        let lChanged = false;
+        logs.forEach(entry => {
+          if (entry && entry.event_id === id && entry.status === "waiting") {
+            entry.status = "info";
+            entry.detail = `${entry.detail ? entry.detail + " / " : ""}기념일이 삭제되어 대기 요청을 정리했어요.`;
+            lChanged = true;
+          }
+        });
+        if (lChanged) localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      }
+    }
+  } catch {}
 }
 function isPaused() {
   try { return localStorage.getItem(STORE_PAUSED) === "1"; } catch { return false; }
@@ -699,6 +730,7 @@ function makeView(ev, todayIso) {
     milestone_label: isMs ? nxt.label : null,
     days_since: isMs ? nxt.daysSince : null,
     calendar: ev.calendar || "solar",
+    is_leap: Boolean(ev.is_leap),
     month: Number(ev.month),
     day: Number(ev.day),
     year: ev.year ? Number(ev.year) : null,
@@ -743,6 +775,7 @@ function localCall(path, data) {
       kind: kindVal,
       track: trackVal,
       calendar: data.calendar || "solar",
+      is_leap: Boolean(data.is_leap),
       month, day,
       year: data.year ? Number(data.year) : null,
       nag: Boolean(data.nag),
@@ -1122,13 +1155,16 @@ function swDatePicker(obj, onChange) {
   const yIn = h("input", { type:"tel", inputMode:"numeric", maxLength:4, placeholder:"연도(2023)", value:obj.year });
   const mIn = h("input", { type:"tel", inputMode:"numeric", maxLength:2, placeholder:"월", value:obj.month });
   const dIn = h("input", { type:"tel", inputMode:"numeric", maxLength:2, placeholder:"일", value:obj.day });
-  const bSol = btn(obj.calendar === "solar" ? "on" : "", () => { obj.calendar = "solar"; bSol.classList.add("on"); bLun.classList.remove("on"); onChange(); }, "양력");
-  const bLun = btn(obj.calendar === "lunar" ? "on" : "", () => { obj.calendar = "lunar"; bLun.classList.add("on"); bSol.classList.remove("on"); onChange(); }, "음력");
+  const bLeap = btn(obj.is_leap ? "on" : "", () => { obj.is_leap = !obj.is_leap; bLeap.classList.toggle("on", Boolean(obj.is_leap)); onChange(); }, "윤달");
+  const syncLeap = () => { bLeap.style.display = obj.calendar === "lunar" ? "" : "none"; if (obj.calendar !== "lunar") { obj.is_leap = false; bLeap.classList.remove("on"); } };
+  const bSol = btn(obj.calendar === "solar" ? "on" : "", () => { obj.calendar = "solar"; bSol.classList.add("on"); bLun.classList.remove("on"); syncLeap(); onChange(); }, "양력");
+  const bLun = btn(obj.calendar === "lunar" ? "on" : "", () => { obj.calendar = "lunar"; bLun.classList.add("on"); bSol.classList.remove("on"); syncLeap(); onChange(); }, "음력");
+  syncLeap();
   yIn.oninput = () => { obj.year = yIn.value.replace(/\D/g, "").slice(0, 4); yIn.value = obj.year; onChange(); };
   mIn.oninput = () => { obj.month = mIn.value.replace(/\D/g, "").slice(0, 2); mIn.value = obj.month; onChange(); };
   dIn.oninput = () => { obj.day = dIn.value.replace(/\D/g, "").slice(0, 2); dIn.value = obj.day; onChange(); };
   return h("div", { className:"sw-date-block" },
-    h("div", { className:"sw-cal-tog" }, bSol, bLun),
+    h("div", { className:"sw-cal-tog" }, bSol, bLun, bLeap),
     h("div", { className:"sw-date-grid" }, yIn, mIn, dIn));
 }
 function swDateValid(obj) {
@@ -1324,7 +1360,7 @@ function setupWizard() {
             const pushEv = async (name, kind, track, dObj) => {
               if (!name || !dObj || !swDateValid(dObj) || existing.has(name)) return;
               await call("events", {
-                name, kind, track, calendar: dObj.calendar,
+                name, kind, track, calendar: dObj.calendar, is_leap: Boolean(dObj.is_leap),
                 year: Number(dObj.year), month: Number(dObj.month), day: Number(dObj.day),
                 nag: nagFlag, nag_style: selStyle, channels: chArr,
                 custom_alarm: "", relation: g.rel, contact_note: noteVal
@@ -1692,7 +1728,7 @@ function savePromptReq(payload) {
     localStorage.setItem("req:queue", JSON.stringify(qList.slice(-20)));
     const evName = (typeof at !== "undefined" && at && S && S.events) ? ((S.events.find(x => x.id === at) || {}).name || "") : "";
     const detail = [evName, obj.item || obj.pick || obj.type || obj.target || ""].filter(Boolean).join(" / ");
-    appendLogEntry({ kind:"action", title: obj.channel ? `${obj.channel} 요청` : "피클 요청", detail: detail || "요청을 피클 대기열에 담았어요.", status:"waiting" });
+    appendLogEntry({ kind:"action", event_id: obj.event_id || null, title: obj.channel ? `${obj.channel} 요청` : "피클 요청", detail: detail || "요청을 피클 대기열에 담았어요.", status:"waiting" });
   } catch {}
 }
 function brandPill(key, showName = true, itemLabel = "") {
@@ -2282,7 +2318,7 @@ function editDate(e) {
       if (!isValidYear(y) || m < 1 || m > 12 || d < 1 || d > 31) return;
       if (cal === "solar" && !validIsoDate(y, m, d)) return;
       act("events/update", {
-        id: e.id, name: e.name, kind: e.kind, track: trk, calendar: cal,
+        id: e.id, name: e.name, kind: e.kind, track: trk, calendar: cal, is_leap: Boolean(e.is_leap),
         year: y, month: m, day: d,
         nag: Boolean(e.nag), nag_style: e.nag_style || (e.nag ? "escalation" : "gentle"),
         channels: e.channels || ["push"], custom_alarm: e.custom_alarm || "",
@@ -2361,7 +2397,7 @@ function editAlarms(e) {
     }));
 
     const ok = btn("go ready", () => act("events/update", {
-      id: e.id, name: e.name, kind: e.kind, calendar: e.calendar,
+      id: e.id, name: e.name, kind: e.kind, calendar: e.calendar, is_leap: Boolean(e.is_leap),
       month: e.month, day: e.day, year: e.year,
       nag: isNag, nag_style: selStyle, channels: Array.from(selCh),
       custom_alarm: customAlarm.trim(),
