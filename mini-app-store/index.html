@@ -1378,13 +1378,47 @@ function openAddPicker() {
   if (sheet.showModal) sheet.showModal();
   else sheet.setAttribute("open", "");
 }
+const LOG_KEY = "log:history";
+function loadLogHistory() {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+function openHistory() {
+  const logs = loadLogHistory();
+  const statusLabel = s => s === "done" ? "완료" : (s === "waiting" ? "대기" : "안내");
+  const statusColor = s => s === "done" ? "#16a34a" : (s === "waiting" ? "#ea580c" : "#4f46e5");
+  const items = logs.length
+    ? logs.map(item => h("div", { style:"padding:11px 12px;border-radius:14px;background:#f7f5f1;display:flex;flex-direction:column;gap:4px;" },
+        h("div", { style:"display:flex;align-items:center;justify-content:space-between;gap:8px;" },
+          h("span", { style:"font-size:14px;font-weight:800;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" }, item.title || "처리 기록"),
+          h("span", { style:`font-size:11px;font-weight:800;color:${statusColor(item.status)};flex:none;background:#fff;padding:2px 8px;border-radius:999px;` }, statusLabel(item.status))),
+        item.detail ? h("div", { style:"font-size:12.5px;color:var(--ink);opacity:.78;line-height:1.45;" }, item.detail) : null,
+        item.ts ? h("div", { style:"font-size:11px;color:var(--ink);opacity:.5;" }, item.ts) : null))
+    : [h("div", { style:"padding:20px 14px;border-radius:14px;background:#f7f5f1;text-align:center;font-size:13px;color:var(--ink);opacity:.7;line-height:1.5;" },
+        "아직 기록된 처리 내역이 없어요.\n알림이 울리거나 피클이 요청을 처리하면 여기에 쌓여요.")];
+  const clearBtn = logs.length ? btn("rec-mini-btn", () => {
+    try { localStorage.removeItem(LOG_KEY); } catch (_) {}
+    toast("처리 기록을 비웠어요.");
+    openHistory();
+  }, "기록 비우기") : null;
+  page("hello", null, null, () => openSettings(), "최근 처리 기록",
+    h("div", { className:"al-sec", style:"display:flex;flex-direction:column;gap:8px;" },
+      ...items,
+      clearBtn ? h("div", { style:"display:flex;justify-content:flex-end;margin-top:4px;" }, clearBtn) : null),
+    foot(btn("go", () => { flow.close(); home(); }, "닫기")));
+}
 function openSettings() {
   const def = getDefaultAlarm();
   const defName = def.nag_style === "devil" ? "악라미 (지독하게)" : styleObj(def.nag_style, def.nag).name;
+  const logCnt = loadLogHistory().length;
   sheet.replaceChildren(
     h("h2", {}, "⚙️ 전체 설정"),
     h("div", { className:"menu-list" },
       menuRow("🔔", "기본 알림 방식", `${defName}, ${def.channels.length}채널 (새 기념일 기본값)`, () => { sheet.close(); openDefaultAlarm(); }),
+      menuRow("📜", "최근 처리 기록", logCnt ? `피클이 처리한 내역 ${logCnt}건` : "알림과 실행 결과가 여기에 모여요", () => { sheet.close(); openHistory(); }),
       menuRow("💝", "소중한 사람과 날짜 관리", "부부, 연인, 부모님, 아이별로 날짜를 추가하고 바꿔요", () => { sheet.close(); setupWizard(); }),
       menuRow("🎉", "시즌 기념일 한 번에 담기", "발렌타인, 화이트데이, 어버이날, 빼빼로데이를 골라 넣어요", () => { sheet.close(); openSeasonalDays(); }),
       menuRow("📅", "캘린더에서 가져오기", "구글과 애플 캘린더의 개인 생일과 기념일만 불러와요", () => { sheet.close(); importCalendar(); }),
