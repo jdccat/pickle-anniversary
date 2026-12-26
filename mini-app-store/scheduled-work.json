@@ -11,6 +11,6 @@
     "kind": "agent",
     "name": "기념일 알림 자동 동기화 및 챙기기",
     "description": "앙라미에서 고른 루틴(조용히, 점점 세게, 카운트다운, 모닝콜, 악라미 총동원, 캘린더에만 쓱, 직접 정하기)과 채널 변경을 감지해 알림을 세팅하고 챙겨요.",
-    "request": "앙라미 evt:*, cfg:paused, req:latest를 읽고 변경 감지와 D-day 알림 예약 작업을 세팅과 갱신해 주세요. gentle(D-1), escalation(D-7, 3, 1, 0), countdown(D-14, 7), morning_call(D-0), devil(D-7~0 악라미), silent_memo(일정만), custom(custom_alarm) 규칙을 따르고, cfg:paused=1이면 쉬세요. 처리 결과는 log:history(최신 30건)에 다시 기록하고, 미연동 채널은 '아직 (앱) 연동이 안 되어 있어요'로 안내하세요."
+    "request": "앙라미 evt:*, cfg:paused, req:queue(대기 요청), req:latest를 읽고 변경 감지와 D-day 알림 예약 작업을 세팅과 갱신해 주세요. 음력(calendar=lunar)은 양력으로 변환하고, gentle(D-1), escalation(D-7, 3, 1, 0), countdown(D-14, 7), morning_call(D-0), devil(D-7~0 악라미), silent_memo(일정만), custom(custom_alarm) 규칙을 따르며 cfg:paused=1이면 쉬세요. 처리 결과는 req:queue 상태와 log:history(최신 30건)에 다시 기록하고, 미연동 채널은 '아직 (앱) 연동이 안 되어 있어요'로 안내하세요."
   }
 ]

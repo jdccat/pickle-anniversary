@@ -473,15 +473,16 @@ const REL_LABEL = { partner:"연인이나 배우자", parent:"부모님", friend
 
 const ALERT_CHANNELS = [
   { id:"push",     ico:"🔔", name:"앱 알람",     desc:"피클 푸시 알림" },
-  { id:"alarm",    ico:"⏰", name:"폰 알람",     desc:"소리 알람과 타이머" },
-  { id:"mail",     ico:"✉️", name:"메일",        desc:"후보 정리 브리핑" },
-  { id:"sms",      ico:"💬", name:"문자메시지",  desc:"내 폰으로 짧은 알림" },
-  { id:"call",     ico:"📞", name:"전화",        desc:"직접 거는 리마인드" },
-  { id:"calendar", ico:"📅", name:"캘린더",      desc:"애플과 구글 일정" },
-  { id:"slack",    ico:"💼", name:"슬랙 DM",     desc:"업무 중에도 체크" },
-  { id:"notion",   ico:"📝", name:"노션",        desc:"준비 체크리스트" },
-  { id:"todo",     ico:"✅", name:"미리알림",    desc:"챙길 일 자동 등록" }
+  { id:"alarm",    ico:"⏰", name:"폰 알람",     cap:"미연동", desc:"아이폰 시계 직접 등록 불가" },
+  { id:"mail",     ico:"✉️", name:"메일",        cap:"초안", desc:"임시보관함 초안 생성" },
+  { id:"sms",      ico:"💬", name:"문자메시지",  cap:"초안", desc:"직접 발송 불가, 초안만 작성" },
+  { id:"call",     ico:"📞", name:"전화",        desc:"요청 시 직접 거는 리마인드" },
+  { id:"calendar", ico:"📅", name:"캘린더",      desc:"구글 일정 연동" },
+  { id:"slack",    ico:"💼", name:"슬랙 DM",     cap:"미연동", desc:"연결 후 업무 중 체크" },
+  { id:"notion",   ico:"📝", name:"노션",        cap:"미연동", desc:"연결 후 체크리스트 생성" },
+  { id:"todo",     ico:"✅", name:"미리알림",    cap:"연동 필요", desc:"아이폰 앱 열림 시 등록" }
 ];
+const chChipLabel = c => `${c.ico || ""} ${c.name}${c.cap ? " (" + c.cap + ")" : ""}`.trim();
 const NAG_STYLES = [
   { id:"gentle",       name:"🌱 조용히 한 번",     sub:"D-1 아침 알림",         timeline:"하루 전 아침에 가볍게 한 번만 알려 드려요.", channels:["push","calendar"], nag:false },
   { id:"escalation",   name:"🔥 점점 세게",        sub:"메일→문자→알람→전화",   timeline:"D-7 메일 브리핑, D-3 문자, D-1 폰 알람, 당일 오전 리마인드 전화로 점점 세게 깨워요.", channels:["mail","sms","alarm","call","push"], nag:true },
@@ -1119,7 +1120,7 @@ function openDefaultAlarm() {
           if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
           else selCh.add(c.id);
           drawDef();
-        }, `${c.ico || ""} ${c.name}`.trim())));
+        }, chChipLabel(c))));
     const ok = btn("go ready", () => {
       const cfg = { nag_style: selStyle, nag: isDev || selStyle === "escalation", channels: Array.from(selCh) };
       saveDefaultAlarm(cfg);
@@ -1325,7 +1326,7 @@ function setupWizard() {
                 if (selCh.has(cid) && selCh.size > 1) selCh.delete(cid);
                 else selCh.add(cid);
                 drawStepAlarm();
-              }, `${c.ico || ""} ${c.name}`.trim());
+              }, chChipLabel(c));
             })));
 
         page(isDev ? "ring" : "ready", 3, 3, drawStepDate, "어떻게 깨워 드릴까요?",
@@ -1406,6 +1407,7 @@ function openHistory() {
   }, "기록 비우기") : null;
   page("hello", null, null, () => openSettings(), "최근 처리 기록",
     h("div", { className:"al-sec", style:"display:flex;flex-direction:column;gap:8px;" },
+      h("p", { className:"next-hint", style:"margin:0 0 4px;text-align:left;" }, "스토어에서 복사한 앱은 피클 메뉴에서 '기념일 알림 자동 동기화'를 켜야 자동 알림이 울려요."),
       ...items,
       clearBtn ? h("div", { style:"display:flex;justify-content:flex-end;margin-top:4px;" }, clearBtn) : null),
     foot(btn("go", () => { flow.close(); home(); }, "닫기")));
@@ -1606,10 +1608,31 @@ const BRAND_INFO = {
   tabling: { cls:"tabling", mark:"T",  name:"테이블링",     anchor:"p-tabling" },
   sms:     { cls:"sms",     mark:"",   name:"문자메시지",   anchor:"p-sms" }
 };
+function appendLogEntry(entry) {
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    const list = Array.isArray(arr) ? arr : [];
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    list.unshift(Object.assign({ ts, status:"waiting" }, entry || {}));
+    localStorage.setItem(LOG_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch {}
+}
 function savePromptReq(payload) {
   try {
-    const obj = Object.assign({ event_id: at || null, at: new Date().toISOString() }, payload || {});
+    const reqId = `r_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const obj = Object.assign({ req_id: reqId, status: "pending", event_id: at || null, at: new Date().toISOString() }, payload || {});
     localStorage.setItem("req:latest", JSON.stringify(obj));
+    const qRaw = localStorage.getItem("req:queue");
+    const q = qRaw ? JSON.parse(qRaw) : [];
+    const qList = Array.isArray(q) ? q : [];
+    qList.push(obj);
+    localStorage.setItem("req:queue", JSON.stringify(qList.slice(-20)));
+    const evName = (typeof at !== "undefined" && at && S && S.events) ? ((S.events.find(x => x.id === at) || {}).name || "") : "";
+    const detail = [evName, obj.item || obj.pick || obj.type || obj.target || ""].filter(Boolean).join(" / ");
+    appendLogEntry({ kind:"action", title: obj.channel ? `${obj.channel} 요청` : "피클 요청", detail: detail || "요청을 피클 대기열에 담았어요.", status:"waiting" });
   } catch {}
 }
 function brandPill(key, showName = true, itemLabel = "") {
@@ -2274,7 +2297,7 @@ function editAlarms(e) {
         if (selCh.has(c.id) && selCh.size > 1) selCh.delete(c.id);
         else selCh.add(c.id);
         drawAlarms();
-      }, h("span", { className:"ico" }, c.ico), c.name);
+      }, h("span", { className:"ico" }, c.ico), c.cap ? `${c.name} (${c.cap})` : c.name);
     }));
 
     const ok = btn("go ready", () => act("events/update", {
@@ -2667,7 +2690,9 @@ function importCalendar() {
       h("p", { className:"cal-note" }, "체크한 항목만 한 번에 들어가요. 연락처 관계가 잡힌 항목은 맞춤 선물 추천까지 바로 이어져요."),
       h("div", { className:"cal-tools" }, h("span", { className:"group", style:"margin:0" }, `불러온 후보 ${items.length}건`), allBtn),
       listEl,
-      promptBtn("link", "p-cal", "피클에게 캘린더 다시 확인 부탁하기"),
+      h("div", { style:"display:flex;gap:8px;justify-content:center;flex-wrap:wrap;" },
+        promptBtn("link", "p-cal", "피클에게 캘린더 다시 확인 부탁하기"),
+        btn("link", () => { saveCalCandidates([]); drawCal(); toast("남은 후보를 비웠어요."); }, "나머지 후보 비우기")),
       foot(ok));
   };
   drawCal();
@@ -2811,7 +2836,7 @@ function add(e) {
             else selCh.add(c.id);
             v.channels = Array.from(selCh);
             renderMode();
-          }, h("span", { className:"ico" }, c.ico), c.name);
+          }, h("span", { className:"ico" }, c.ico), c.cap ? `${c.name} (${c.cap})` : c.name);
         }))) : null;
       const ok = btn("go ready", save, e ? "이대로 수정하기" : (v.nag ? "악라미에게 맡기기" : "앙라미에게 맡기기"));
       page(calm ? "calm" : isDev ? "ring" : "doubt", 4, 4, date,
