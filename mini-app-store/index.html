@@ -62,6 +62,8 @@ svg { display:block; }
 .menu-row .m-go { font-size:17px; opacity:.35; flex-shrink:0; }
 .menu-row.hot { border-color:rgba(217,48,37,.18); background:#fff8f7; }
 .menu-row.hot .m-title { color:#c5221f; }
+.menu-row.on { border-color:#ff5a36; background:#fff6f3; }
+.menu-row.on .m-go { color:#ff5a36; opacity:1; font-size:12.5px; font-weight:700; }
 .acts { width:100%; max-width:400px; margin-top:22px; display:grid; gap:10px; }
 .pair { display:flex; gap:10px; }
 .go { flex:1; min-height:60px; border-radius:20px; background:var(--btn); color:var(--btn-fg); font-weight:800; font-size:18px; padding:0 18px; transition:transform .12s; }
@@ -778,13 +780,31 @@ function says(e, m) {
   return ["아직 여유 있어요. 잊고 계시다가 때 되면 제가 깨울게요.", "느긋하게 계세요. 제가 캘린더 대신 외우고 있어요.", `${e.days}일 남았어요. 미리 정해 두면 그때 가뿐하죠.`];
 }
 function adaptiveStageHint(e) {
-  if (!e || e.kind === "birthday" || e.kind === "memorial") return null;
+  if (!e || e.kind === "memorial") return null;
   const txt = `${e.label || e.name || ""} ${e.contact_note || ""}`.toLowerCase();
   const ds = Number(e.days_since || 0);
   const nth = Number(e.nth || 0);
+  const isParent = e.relation === "parent" || /엄마|어머니|아빠|아버지|부모|할머니|할아버지|장모|장인|시모|시부/.test(txt);
   const isWedding = /결혼|결기|혼인|부부|와이프|아내|남편|배우자|신랑|신부/.test(txt);
   const isBaby = /아기|아들|딸|첫돌|돌잔치|백일|태명|조카/.test(txt);
   const isCouple = /사귄|사귀|연애|커플|여친|남친|여자친구|남자친구|애인/.test(txt);
+
+  if (isParent && e.kind === "birthday") {
+    if (nth === 60 || /환갑/.test(txt)) return { label:"환갑 (60세)", focus:"가족 식사, 여행과 프리미엄 선물 추천", boost:["b1020", "b20"], kw:["한우", "한정식", "호텔", "여행", "건강", "호캉스"] };
+    if (nth === 70 || /칠순|고희/.test(txt)) return { label:"칠순 (70세)", focus:"한정식 코스와 가족 여행 추천", boost:["b1020", "b20"], kw:["한정식", "호텔", "여행", "건강", "한우"] };
+    if (nth === 80 || /팔순/.test(txt)) return { label:"팔순 (80세)", focus:"가족 모임, 건강 선물과 기념 촬영 추천", boost:["b1020", "b20"], kw:["한정식", "건강", "촬영", "가족", "한우"] };
+    return { label:"부모님 생신", focus:"건강, 미식과 효도 선물 추천", boost:["b510", "b1020"], kw:["한정식", "건강", "한우", "과일", "홍삼"] };
+  }
+  if (/발렌타인|화이트데이|빼빼로|로즈데이|크리스마스/.test(txt)) {
+    return { label:"시즌 기념일", focus:"초콜릿, 디저트, 꽃과 가벼운 선물 추천", boost:["b3", "b510"], kw:["초콜릿", "디저트", "케이크", "향수", "기프티콘", "와인"] };
+  }
+  if (/어버이날|스승의날/.test(txt)) {
+    return { label:"감사 시즌", focus:"감사 카드, 식사와 정성 선물 추천", boost:["b510", "b1020"], kw:["한정식", "과일", "건강", "홍삼", "케이크"] };
+  }
+  if (/어린이날/.test(txt)) {
+    return { label:"어린이날", focus:"체험, 나들이와 맞춤 선물 추천", boost:["b3", "b510"], kw:["체험", "나들이", "디저트", "케이크"] };
+  }
+  if (e.kind === "birthday") return null;
 
   if (isWedding) {
     if (nth === 1) return { label:"1주년 (종이혼)", focus:"신혼 감성 레터와 특별 저녁 추천", boost:["b510", "b1020"], kw:["레터", "케이크", "파인다이닝", "향수", "와인"] };
@@ -907,10 +927,61 @@ function menuRow(ic, title, sub, fn, cls = "") {
       h("span", { className:"m-sub" }, sub)),
     h("span", { className:"m-go" }, "›"));
 }
+const SEASONAL_DAYS = [
+  { key:"valentine", name:"발렌타인데이", month:2, day:14, rel:"partner", note:"시즌 기념일" },
+  { key:"white", name:"화이트데이", month:3, day:14, rel:"partner", note:"시즌 기념일" },
+  { key:"children", name:"어린이날", month:5, day:5, rel:"kid", note:"가족 시즌" },
+  { key:"parents", name:"어버이날", month:5, day:8, rel:"parent", note:"감사 시즌" },
+  { key:"teacher", name:"스승의날", month:5, day:15, rel:null, note:"감사 시즌" },
+  { key:"pepero", name:"빼빼로데이", month:11, day:11, rel:"partner", note:"시즌 기념일" },
+  { key:"christmas", name:"크리스마스", month:12, day:25, rel:null, note:"연말 시즌" }
+];
+function openSeasonalDays() {
+  const existing = new Set((S.events || []).map(x => x.name));
+  const picked = new Set();
+  const yr = new Date().getFullYear();
+  const drawSeason = () => {
+    const ok = btn("go ready", async () => {
+      const list = SEASONAL_DAYS.filter(d => picked.has(d.key) && !existing.has(d.name));
+      if (!list.length) { flow.close(); return; }
+      ok.disabled = true;
+      for (const d of list) {
+        await call("events", {
+          name: d.name, kind: "anniversary", track: "yearly", calendar: "solar",
+          year: yr, month: d.month, day: d.day,
+          nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+          custom_alarm: "", relation: d.rel, contact_note: d.note
+        });
+      }
+      await load();
+      flow.close();
+      toast(`시즌 기념일 ${list.length}건을 추가했어요!`);
+    }, picked.size ? `선택한 ${picked.size}건 한 번에 담기` : "원하는 날을 골라 주세요");
+    ok.disabled = !picked.size;
+
+    const listEl = h("div", { className:"menu-list" }, SEASONAL_DAYS.map(d => {
+      const already = existing.has(d.name);
+      const on = picked.has(d.key);
+      return btn("menu-row" + (on ? " on" : ""), () => {
+        if (already) return;
+        if (on) picked.delete(d.key); else picked.add(d.key);
+        drawSeason();
+      },
+        h("span", { className:"m-ic" }, already ? "✅" : on ? "☑️" : "⬜"),
+        h("span", { className:"m-txt" },
+          h("span", { className:"m-title" }, `${d.name} (${d.month}월 ${d.day}일)`),
+          h("span", { className:"m-sub" }, already ? "이미 등록되어 있어요" : d.note)),
+        h("span", { className:"m-go" }, already ? "" : on ? "담김" : "선택"));
+    }));
+    page("ready", 1, 1, null, "챙길 시즌 기념일을 골라 주세요", listEl, foot(ok));
+  };
+  drawSeason();
+}
 function openSettings() {
   sheet.replaceChildren(
     h("h2", {}, "⚙️ 전체 설정"),
     h("div", { className:"menu-list" },
+      menuRow("🎉", "시즌 기념일 한 번에 담기", "발렌타인, 화이트데이, 어버이날, 빼빼로데이를 골라 넣어요", () => { sheet.close(); openSeasonalDays(); }),
       menuRow("📅", "캘린더에서 가져오기", "구글과 애플 캘린더의 생일과 기념일을 골라 추가해요", () => { sheet.close(); importCalendar(); }),
       menuRow(S.paused ? "▶️" : "⏸️",
         S.paused ? "모든 알림 다시 켜기" : "모든 알림 잠시 멈추기",
