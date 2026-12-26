@@ -777,9 +777,40 @@ function says(e, m) {
   if (m === "wake") return [`${e.days === 1 ? "내일" : e.days === 2 ? "모레" : e.days + "일 뒤"}이에요. 슬슬 뭐 할지 정해 볼까요?`, "고민되면 선물 탭에서 몇 번 눌러 추천받아 보세요.", "선물 아니어도 전화 한 통이면 충분히 좋죠.", "지금 한 줄만 정해 두면 당일이 훨씬 편해요."];
   return ["아직 여유 있어요. 잊고 계시다가 때 되면 제가 깨울게요.", "느긋하게 계세요. 제가 캘린더 대신 외우고 있어요.", `${e.days}일 남았어요. 미리 정해 두면 그때 가뿐하죠.`];
 }
+function adaptiveStageHint(e) {
+  if (!e || e.kind === "birthday" || e.kind === "memorial") return null;
+  const txt = `${e.label || e.name || ""} ${e.contact_note || ""}`.toLowerCase();
+  const ds = Number(e.days_since || 0);
+  const nth = Number(e.nth || 0);
+  const isWedding = /결혼|결기|혼인|부부|와이프|아내|남편|배우자|신랑|신부/.test(txt);
+  const isBaby = /아기|아들|딸|첫돌|돌잔치|백일|태명|조카/.test(txt);
+  const isCouple = /사귄|사귀|연애|커플|여친|남친|여자친구|남자친구|애인/.test(txt);
+
+  if (isWedding) {
+    if (nth === 1) return { label:"1주년 (종이혼)", focus:"신혼 감성 레터와 특별 저녁 추천", boost:["b510", "b1020"], kw:["레터", "케이크", "파인다이닝", "향수", "와인"] };
+    if (nth >= 5 && nth % 5 === 0) return { label:`${nth}주년 큰 기념일`, focus:"리마인드 여행과 프리미엄 선물 추천", boost:["b1020", "b20"], kw:["여행", "호캉스", "한우", "호텔", "파인다이닝"] };
+    if (nth >= 2) return { label:`${nth}주년`, focus:"분위기 디너와 실용 프리미엄 추천", boost:["b1020", "b20"], kw:["파인다이닝", "호텔", "와인", "호캉스"] };
+    return { label:"결혼기념일", focus:"연도 입력 시 연차별 맞춤으로 바뀌어요", boost:["b1020", "b20"], kw:["파인다이닝", "와인", "케이크"] };
+  }
+  if (isBaby) {
+    if (ds > 0 && ds <= 130) return { label:"백일 무렵", focus:"백일 축하 떡과 성장 기록 소품 추천", boost:["b510", "b1020"], kw:["촬영", "케이크", "이유식", "아기", "떡"] };
+    if (ds > 130 && ds <= 400 || nth === 1) return { label:"첫돌 무렵", focus:"돌잔치 준비와 프리미엄 육아 선물 추천", boost:["b1020", "b20"], kw:["이유식", "반찬", "한우", "가족", "촬영"] };
+    return { label:nth ? `${nth}번째 해` : "아기 기념일", focus:"성장 단계에 맞춘 체험과 가족 나들이 추천", boost:["b510", "b1020"], kw:["체험", "가족", "나들이", "여행"] };
+  }
+  if (isCouple || e.track === "milestone") {
+    if (ds > 0 && ds <= 130) return { label:"100일 무렵", focus:"부담 없이 달달한 디저트와 커플 소품 추천", boost:["b3", "b510"], kw:["디저트", "케이크", "향수", "기프티콘"] };
+    if (ds > 130 && ds <= 330) return { label:"200일과 300일 무렵", focus:"분위기 데이트와 취향 선물 추천", boost:["b510", "b1020"], kw:["데이트", "파인다이닝", "향수", "와인"] };
+    if (nth === 1 || (ds > 330 && ds <= 400)) return { label:"1주년 무렵", focus:"특별한 저녁과 커플 여행 추천", boost:["b1020", "b20"], kw:["여행", "파인다이닝", "호캉스", "와인"] };
+    return { label:nth ? `${nth}주년` : "기념일", focus:"취향에 맞춘 실용 선물과 리프레시 여행 추천", boost:["b510", "b1020"], kw:["여행", "레스토랑", "리빙", "향수"] };
+  }
+  return null;
+}
+
 function dateText(e) {
-  const mainIso = e.track === "milestone" && e.month && e.day ? nextSolarDate(e, seoulToday()) : e.date;
-  const d = new Date((mainIso || e.date) + "T00:00:00Z");
+  const nxtObj = e.track === "milestone" && e.month && e.day ? nextSolarDate(e, seoulToday()) : null;
+  const mainIso = (nxtObj && nxtObj.iso) || e.date;
+  const d = new Date(mainIso + "T00:00:00Z");
+  if (Number.isNaN(d.getTime())) return `${e.month}월 ${e.day}일`;
   const base = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`;
   const nth = e.nth && (e.kind === "anniversary" ? `${e.nth}주년` : e.kind === "birthday" ? `${e.nth}번째` : `${e.nth}주기`);
   return [base, e.calendar === "lunar" && `음력 ${e.month}월 ${e.day}일`, nth].filter(Boolean).join("   ");
@@ -1186,6 +1217,14 @@ function giftWizard(e, backFn, onPick) {
       s += 18;
       if (!tag) { tag = "가볍게 추천"; tagCls = "rel"; }
     }
+    const stageHint = adaptiveStageHint(e);
+    if (stageHint) {
+      if (stageHint.boost.includes(it.bk)) s += 16;
+      if (stageHint.kw.some(k => text.includes(k))) {
+        s += 24;
+        if (!tag || tag === "관계 맞춤") { tag = stageHint.label; tagCls = "rel"; }
+      }
+    }
     const matchedTok = hints.tokens.find(tok => text.includes(tok));
     if (matchedTok) {
       s += 55;
@@ -1312,12 +1351,14 @@ function giftWizard(e, backFn, onPick) {
     qInput.addEventListener("input", () => { state.q = qInput.value; renderFeed(catBox, budBox, gridBox, countEl); });
     renderFeed(catBox, budBox, gridBox, countEl);
 
+    const stageHint = adaptiveStageHint(e);
     const relTxt = relDetail && state.who === relDetail.key
       ? relDetail.label
       : (state.who && REL_LABEL[state.who] ? REL_LABEL[state.who] : "미지정");
-    const histTxt = hints.label ? `   이전 ‘${hints.label}’` : "";
+    const histTxt = hints.label ? ` / 이전 ‘${hints.label}’ 반영` : "";
+    const bannerSub = stageHint ? ` / ${stageHint.focus}` : (histTxt || (relDetail ? " / 자동 유추됨" : " / 관계를 골라 주세요"));
     const banner = h("div", { className:"rec-banner" },
-      h("span", {}, h("b", {}, `${relTxt} (${imp.label})`), histTxt ? ` / 이전 ‘${hints.label}’ 반영` : (relDetail ? " / 자동 유추됨" : " / 관계를 골라 주세요")),
+      h("span", {}, h("b", {}, stageHint ? `${relTxt} (${stageHint.label})` : `${relTxt} (${imp.label})`), bannerSub),
       btn("rec-mini-btn", sWho, state.who ? "관계 바꾸기" : "관계 고르기"));
 
     page("done", 1, 1, backFn, `${e ? e.name : "기념일"} 맞춤 선물하기`,
