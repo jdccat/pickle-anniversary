@@ -376,18 +376,18 @@ dialog::backdrop { background:rgb(15 10 25 / .5); }
 <dialog id="flow"></dialog>
 <dialog id="sheet"></dialog>
 <div id="prompt-hub" hidden>
-  <a id="p-cal" href="prompt:앙라미 캘린더·연락처에서 생일·기념일을 읽어 cal:candidates에 바로 채워 줘. 미연동이면 알려 줘.">캘린더</a>
-  <a id="p-naver" href="prompt:앙라미 req:latest의 선물을 네이버스토어에서 바로 찾아 최저가·링크를 정리해 줘. 미연동이면 알려 줘.">네이버스토어</a>
-  <a id="p-coupang" href="prompt:앙라미 req:latest의 선물을 쿠팡에서 바로 찾아 배송일·가격을 정리해 줘. 미연동이면 알려 줘.">쿠팡</a>
-  <a id="p-catchtable" href="prompt:앙라미 req:latest의 식당을 캐치테이블에서 바로 확인해 예약 가능 시간·가격을 알려 줘.">캐치테이블</a>
-  <a id="p-tabling" href="prompt:앙라미 req:latest의 식당을 테이블링에서 바로 확인해 웨이팅·예약 가능 여부를 알려 줘.">테이블링</a>
+  <a id="p-cal" href="prompt:앙라미 캘린더와 연락처에서 생일과 기념일을 읽어 cal:candidates에 바로 채워 줘. 미연동이면 알려 줘.">캘린더</a>
+  <a id="p-naver" href="prompt:앙라미 req:latest의 선물을 네이버스토어에서 바로 찾아 최저가와 링크를 정리해 줘. 미연동이면 알려 줘.">네이버스토어</a>
+  <a id="p-coupang" href="prompt:앙라미 req:latest의 선물을 쿠팡에서 바로 찾아 배송일과 가격을 정리해 줘. 미연동이면 알려 줘.">쿠팡</a>
+  <a id="p-catchtable" href="prompt:앙라미 req:latest의 식당을 캐치테이블에서 바로 확인해 예약 가능 시간과 가격을 알려 줘.">캐치테이블</a>
+  <a id="p-tabling" href="prompt:앙라미 req:latest의 식당을 테이블링에서 바로 확인해 웨이팅과 예약 가능 여부를 알려 줘.">테이블링</a>
   <a id="p-sms" href="prompt:앙라미 req:latest의 문구와 관계에 맞춰 바로 보낼 문자 초안만 작성해 줘. 발송은 하지 마.">문자메시지</a>
-  <a id="p-alarm" href="prompt:앙라미 req:latest와 evt:*대로 알림 루틴·채널 예약 작업을 바로 세팅해 줘. 미연동은 알려 줘."></a>
-  <a id="p-alarm-custom" href="prompt:앙라미 req:latest의 조건으로 알림 루틴을 바로 설계·적용해 줘."></a>
-  <a id="p-gift-custom" href="prompt:앙라미 req:latest의 대상·예산·품목으로 구매·예약 후보 3개를 바로 비교 정리해 줘."></a>
-  <a id="p-card-img" href="prompt:앙라미 req:latest의 문구·대상에 맞춰 기념일 이미지 카드를 바로 제작해 보여 줘."></a>
-  <a id="p-card-vid" href="prompt:앙라미 req:latest의 문구·대상에 맞춰 기념일 짧은 영상 카드를 바로 제작해 보여 줘."></a>
-  <a id="p-trip" href="prompt:앙라미 req:latest의 여행 코스·예산으로 숙소·일정 후보 3개를 바로 비교 정리해 줘."></a>
+  <a id="p-alarm" href="prompt:앙라미 req:latest와 evt:*대로 알림 루틴과 채널 예약 작업을 바로 세팅해 줘. 미연동은 알려 줘."></a>
+  <a id="p-alarm-custom" href="prompt:앙라미 req:latest의 조건으로 알림 루틴을 바로 설계하고 적용해 줘."></a>
+  <a id="p-gift-custom" href="prompt:앙라미 req:latest의 대상, 예산, 품목으로 구매와 예약 후보 3개를 바로 비교 정리해 줘."></a>
+  <a id="p-card-img" href="prompt:앙라미 req:latest의 문구와 대상에 맞춰 기념일 이미지 카드를 바로 제작해 보여 줘."></a>
+  <a id="p-card-vid" href="prompt:앙라미 req:latest의 문구와 대상에 맞춰 기념일 짧은 영상 카드를 바로 제작해 보여 줘."></a>
+  <a id="p-trip" href="prompt:앙라미 req:latest의 여행 코스와 예산으로 숙소와 일정 후보 3개를 바로 비교 정리해 줘."></a>
 </div>
 <div id="toast" role="alert" popover="manual"></div>
 <script>
@@ -472,8 +472,8 @@ function inferRelationDetail(name, kind, note) {
   const txt = `${name || ""} ${note || ""}`.toLowerCase();
   // 1) 명시적 대상이 있는 경우 최우선 (예: 부모님 결혼기념일, 친구 돌잔치, 팀장님 환갑)
   if (/엄마|어머니|아빠|아버지|부모|할머니|할아버지|외할|친할|장모|장인|시어머|시아버|시모|시부|parent|mom|dad|mother|father/.test(txt)) return { key:"parent", label:"부모님" };
-  if (/친구|동료|팀장|대리|과장|부장|대표|선배|후배|동기|직장|회사|지인|선생|교수|friend|colleague|coworker/.test(txt)) return { key:"friend", label:"친구·동료" };
-  if (/아들|딸|조카|우리 아기|내 아기|태명|son|daughter/.test(txt)) return { key:"kid", label:"아이·조카" };
+  if (/친구|동료|팀장|대리|과장|부장|대표|선배|후배|동기|직장|회사|지인|선생|교수|friend|colleague|coworker/.test(txt)) return { key:"friend", label:"친구와 동료" };
+  if (/아들|딸|조카|우리 아기|내 아기|태명|son|daughter/.test(txt)) return { key:"kid", label:"아이와 조카" };
   // 2) 비관계성 기념일(입사/창립/개업 등)은 관계 유추 제외
   if (/입사|창립|개업|오픈|전역|퇴사|이사|금연|다이어트|운동|공부|개교|데뷔/.test(txt)) return null;
   // 3) 명확한 본인 부부/커플 표현일 때만 유추 (단독 '환갑/칠순/팔순/첫돌/돌잔치/백일'은 누구 것인지 알 수 없어 미지정)
@@ -493,7 +493,7 @@ function inferImportance(ev) {
   if (ev.kind === "memorial" || /결혼|결기|환갑|칠순|팔순|고희|첫돌|돌잔치|1000일|10주년|20주년|30주년|wedding/.test(txt)) {
     return { level:"major", label:"중대 기념일", budget:"b1020" };
   }
-  // 마일스톤이나 연애·개인 주년
+  // 마일스톤이나 연애와 개인 주년
   if (/100일|200일|300일|사귄|사귀|커플|연애|백일|주년|입사|창립|개업/.test(txt) || ev.track === "milestone") {
     return { level:"milestone", label:"특별 기념일", budget:"b510" };
   }
@@ -795,7 +795,7 @@ function dPlusText(e) {
   }
   if (!ds || ds <= 0) return null;
   const base = `D+${ds.toLocaleString("ko-KR")}`;
-  return e.track === "milestone" && e.milestone_label ? `${base} · 다음 ${e.milestone_label}` : base;
+  return e.track === "milestone" && e.milestone_label ? `${base}  다음 ${e.milestone_label}` : base;
 }
 
 /* ── 첫 화면 ── */
@@ -827,7 +827,7 @@ function stage(e) {
   } else acts = [h("div", { className:"pair" }, btn("go", () => plan(e), e.kind === "memorial" ? "어떻게 보낼지 정하기" : e.days > 7 ? "미리 정해 두기" : "뭐 할지 정하기"), named(more()))];
   return h("section", { className:"stage " + (e ? m + (isDev ? " devil" : "") : "hello solo") }, bubble, body, h("h1", { className:"who" }, e ? e.label : "앙라미"),
     e ? h("button", { type:"button", className:"when-btn" + (!e.year ? " warn-year" : ""), onclick:() => editDate(e), "aria-label":"날짜 바로 바꾸기" },
-      h("span", {}, e.year ? dateText(e) : `${dateText(e)} · 연도 입력`),
+      h("span", {}, e.year ? dateText(e) : `${dateText(e)}  연도 입력`),
       h("span", { className:"edit-ic" }, "✎")
     ) : null,
     (e && dPlusText(e)) ? h("p", { className:"dplus-tag" }, dPlusText(e)) : null,
@@ -880,7 +880,7 @@ function openSettings() {
   sheet.replaceChildren(
     h("h2", {}, "⚙️ 전체 설정"),
     h("div", { className:"menu-list" },
-      menuRow("📅", "캘린더에서 가져오기", "구글·애플 캘린더의 생일·기념일을 골라 추가해요", () => { sheet.close(); importCalendar(); }),
+      menuRow("📅", "캘린더에서 가져오기", "구글과 애플 캘린더의 생일과 기념일을 골라 추가해요", () => { sheet.close(); importCalendar(); }),
       menuRow(S.paused ? "▶️" : "⏸️",
         S.paused ? "모든 알림 다시 켜기" : "모든 알림 잠시 멈추기",
         S.paused ? "지금 일시정지 상태예요. 누르면 다시 챙겨요" : "기념일은 그대로 두고 알림만 잠깐 쉬어요",
@@ -912,8 +912,8 @@ function later(e) {
       open && !e.pick ? menuRow("✅", "챙김 완료로 표시", "이번 기념일은 준비를 마친 것으로 넘겨요", () => finish(e)) : null,
       open ? menuRow("⏭️", "이번 한 번만 패스", "삭제하지 않고 올해 차례만 조용히 건너뛰어요", () => act("close", { id:e.id, status:"skipped" })) : null,
       open ? null : menuRow("↩️", "다시 챙기는 중으로 되돌리기", "완료나 패스 상태를 다시 열어 둬요", () => act("close", { id:e.id, status:"open" })),
-      menuRow("🔔", "알림 방식 바꾸기", "앙라미·악라미 루틴과 받을 채널을 고쳐요", () => { sheet.close(); editAlarms(e); }),
-      menuRow("📅", "날짜·연도 바꾸기", "양력·음력과 100일·매년 주기를 바로 수정해요", () => { sheet.close(); editDate(e); }),
+      menuRow("🔔", "알림 방식 바꾸기", "앙라미와 악라미 루틴과 받을 채널을 고쳐요", () => { sheet.close(); editAlarms(e); }),
+      menuRow("📅", "날짜와 연도 바꾸기", "양력/음력과 디데이 자동 알림, 매년 주기를 바로 수정해요", () => { sheet.close(); editDate(e); }),
       menuRow("🗑️", "이 기념일 삭제하기", "한 번 더 누르면 목록에서 완전히 지워져요", ev => {
         const b = ev.currentTarget;
         if (b.dataset.sure) return act("events/delete", { id:e.id }, () => { at = null; });
@@ -1317,7 +1317,7 @@ function giftWizard(e, backFn, onPick) {
       : (state.who && REL_LABEL[state.who] ? REL_LABEL[state.who] : "미지정");
     const histTxt = hints.label ? `   이전 ‘${hints.label}’` : "";
     const banner = h("div", { className:"rec-banner" },
-      h("span", {}, h("b", {}, `${relTxt} · ${imp.label}`), histTxt ? ` / 이전 ‘${hints.label}’ 반영` : (relDetail ? " / 자동 유추됨" : " / 관계를 골라 주세요")),
+      h("span", {}, h("b", {}, `${relTxt} (${imp.label})`), histTxt ? ` / 이전 ‘${hints.label}’ 반영` : (relDetail ? " / 자동 유추됨" : " / 관계를 골라 주세요")),
       btn("rec-mini-btn", sWho, state.who ? "관계 바꾸기" : "관계 고르기"));
 
     page("done", 1, 1, backFn, `${e ? e.name : "기념일"} 맞춤 선물하기`,
@@ -1330,7 +1330,7 @@ function giftWizard(e, backFn, onPick) {
       h("div", { className:"gift-actions" },
         btn("", sGuided, "🎯 좁히기"),
         btn("", () => onPick(state.q.trim() || "직접 고른 선물"), "✍️ 직접 저장")),
-      promptBtn("big-pickle-btn", "p-gift-custom", "🛒 피클과 바로 예약·구매하기", "", () => ({
+      promptBtn("big-pickle-btn", "p-gift-custom", "🛒 피클과 바로 예약과 구매하기", "", () => ({
         source: "gift_book", event_label: e ? e.label : "", relation: state.who, query: state.q.trim(), picked: e ? e.words : ""
       })),
       h("div", { className:"brand-row", style:"justify-content:center;margin-top:8px" },
@@ -1484,7 +1484,7 @@ function mealWizard(e, backFn, onPick) {
               const rateTxt = pl.rating ? `⭐ ${pl.rating}${pl.rating_count ? ` (${pl.rating_count})` : ""}` : pl.source;
               const info = h("span", { className:"gift-info" },
                 h("b", {}, pl.name),
-                h("span", { className:"g-price" }, `${pl.area}${pl.price ? " · " + pl.price : ""}  (${rateTxt})`),
+                h("span", { className:"g-price" }, `${pl.area}${pl.price ? ", " + pl.price : ""}  (${rateTxt})`),
                 h("small", {}, pl.address || pl.category || ""));
               const pickLabel = pl.price ? `${pl.name} (${pl.price})` : pl.name;
               const card = btn("gift-card with-thumb", () => onPick(pickLabel), thumb, info);
@@ -1551,7 +1551,7 @@ function editDate(e) {
       ok.disabled = !valid;
       ok.classList.toggle("ready", valid);
       if (!yr) pv.textContent = "연도 4자리를 넣으면 다음 D-day와 주년이 정확히 계산돼요.";
-      else if (!valid) pv.textContent = "올바른 연·월·일을 입력해 주세요.";
+      else if (!valid) pv.textContent = "올바른 연도, 월, 일을 입력해 주세요.";
       else if (trk === "milestone" && cal === "solar") {
         const ms = nextMilestoneDate({ year:y, month:m, day:d }, seoulToday());
         pv.textContent = ms ? `다음 자동 알림: ${ms.label} (${ms.iso})` : "곧 다가오는 기념일을 계산했어요.";
@@ -1568,7 +1568,7 @@ function editDate(e) {
       btn(cal === "solar" ? "on" : "", () => { cal = "solar"; draw(); }, "양력"),
       btn(cal === "lunar" ? "on" : "", () => { cal = "lunar"; draw(); }, "음력"));
     const trkRow = e.kind === "anniversary" ? h("div", { className:"ed-tog" },
-      btn(trk === "milestone" ? "on" : "", () => { trk = "milestone"; draw(); }, "100일·200일 자동"),
+      btn(trk === "milestone" ? "on" : "", () => { trk = "milestone"; draw(); }, "디데이 자동 알림"),
       btn(trk === "yearly" ? "on" : "", () => { trk = "yearly"; draw(); }, "매년 같은 날만")) : null;
 
     page("ready", 1, 1, null,
@@ -1845,7 +1845,7 @@ function plan(e, chosen) {
       at = e.id;
       poke = 0;
       scrollTo(0, 0);
-      toast("바로 저장했어요! 피클과 예약·구매를 이어가 보세요.");
+      toast("바로 저장했어요! 피클과 예약과 구매를 이어가 보세요.");
     });
   };
   const openGiftFinder = () => giftWizard(e, first, pickedText => saveDirect("gift", pickedText));
@@ -2013,7 +2013,7 @@ function add(e) {
   const v = e ? { id:e.id, kind:e.kind, track:e.track || (e.kind === "anniversary" ? "milestone" : "yearly"), name:e.name, calendar:e.calendar, month:e.month, day:e.day, year:e.year, nag:e.nag, nag_style:e.nag_style || (e.nag ? "escalation" : "gentle"), channels:normalizeChannels(e.channels, e.nag) } : { kind:null, track:"yearly", name:"", calendar:"solar", month:now[1], day:null, year:null, nag:null, nag_style:"gentle", channels:["push","calendar"] };
   const kindMeta = {
     birthday: ["매년 같은 날짜에 챙겨요", "yearly"],
-    anniversary: ["100일, 200일, 1주년 자동 알림", "milestone"],
+    anniversary: ["디데이 자동 알림 (백일, 주년)", "milestone"],
     memorial: ["매년 같은 날짜에 조용히 기억해요", "yearly"]
   };
   const kind = () => page("hello", 1, 4, null, "무슨 날 맡길래요?", KINDS.map(k => {
@@ -2076,7 +2076,7 @@ function add(e) {
     y.addEventListener("input", () => { keep(); syncOk(); });
     syncOk();
     const trackSeg = v.kind === "anniversary" ? h("div", { className:"seg", style:"margin-bottom:10px" },
-      [["milestone","100일, 200일 자동"],["yearly","매년 같은 날만"]].map(([k, t]) => cell(k, v.track === k, () => { v.track = k; }, t))) : null;
+      [["milestone","디데이 자동 알림"],["yearly","매년 같은 날만"]].map(([k, t]) => cell(k, v.track === k, () => { v.track = k; }, t))) : null;
     const calSeg = v.track === "yearly" ? h("div", { className:"seg" },
       [["solar","양력"],["lunar","음력"]].map(([k, t]) => cell(k, v.calendar === k, () => { v.calendar = k; }, t))) : null;
     page(v.kind === "memorial" ? "calm" : "ready", 3, 4, () => { keep(); name(); },
