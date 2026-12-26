@@ -1015,7 +1015,7 @@ function later(e) {
       open ? menuRow("⏭️", "이번 한 번만 패스", "삭제하지 않고 올해 차례만 조용히 건너뛰어요", () => act("close", { id:e.id, status:"skipped" })) : null,
       open ? null : menuRow("↩️", "다시 챙기는 중으로 되돌리기", "완료나 패스 상태를 다시 열어 둬요", () => act("close", { id:e.id, status:"open" })),
       menuRow("🔔", "알림 방식 바꾸기", "앙라미와 악라미 루틴과 받을 채널을 고쳐요", () => { sheet.close(); editAlarms(e); }),
-      menuRow("💝", "취향과 메모 미리 적어 두기", "좋아하는 것, 알레르기, 사이즈를 추천에 반영해요", () => { sheet.close(); editProfile(e); }),
+      menuRow("💝", "취향과 날짜 미리 적어 두기", "생일, 결혼한 날, 사귄 날, 취향, 알레르기를 기록해요", () => { sheet.close(); editProfile(e); }),
       menuRow("📅", "날짜와 연도 바꾸기", "양력/음력과 디데이 자동 알림, 매년 주기를 바로 수정해요", () => { sheet.close(); editDate(e); }),
       menuRow("🗑️", "이 기념일 삭제하기", "한 번 더 누르면 목록에서 완전히 지워져요", ev => {
         const b = ev.currentTarget;
@@ -1232,26 +1232,46 @@ function flattenAllGifts() {
 }
 /* ── 이전 기록과 관계 기반 추천 점수 ── */
 function getPersonProfile(e) {
-  if (!e || !e.id) return { likes:"", dislikes:"", memo:"" };
+  if (!e || !e.id) return { likes:"", dislikes:"", memo:"", dates:{} };
   try {
     const raw = localStorage.getItem("person:" + e.id);
-    if (!raw) return { likes:"", dislikes:"", memo:"" };
+    if (!raw) return { likes:"", dislikes:"", memo:"", dates:{} };
     const p = JSON.parse(raw);
-    return { likes: p.likes || "", dislikes: p.dislikes || "", memo: p.memo || "" };
+    return {
+      likes: p.likes || "",
+      dislikes: p.dislikes || "",
+      memo: p.memo || "",
+      dates: (p.dates && typeof p.dates === "object") ? p.dates : {}
+    };
   } catch (_) {
-    return { likes:"", dislikes:"", memo:"" };
+    return { likes:"", dislikes:"", memo:"", dates:{} };
   }
 }
 function savePersonProfile(e, p) {
   if (!e || !e.id) return;
-  try { localStorage.setItem("person:" + e.id, JSON.stringify({ likes:(p.likes || "").trim(), dislikes:(p.dislikes || "").trim(), memo:(p.memo || "").trim() })); } catch (_) {}
+  try {
+    localStorage.setItem("person:" + e.id, JSON.stringify({
+      likes: (p.likes || "").trim(),
+      dislikes: (p.dislikes || "").trim(),
+      memo: (p.memo || "").trim(),
+      dates: (p.dates && typeof p.dates === "object") ? p.dates : {}
+    }));
+  } catch (_) {}
 }
 function splitTokens(str) {
   return (str || "").toLowerCase().split(/[\s,/]+/).map(x => x.trim()).filter(x => x.length >= 2);
 }
+const KEY_DATE_PRESETS = [
+  ["birthday", "생일", "birthday"],
+  ["wedding", "결혼한 날", "anniversary"],
+  ["dating", "사귄 날", "anniversary"],
+  ["propose", "프로포즈한 날", "anniversary"],
+  ["firstmeet", "처음 만난 날", "anniversary"]
+];
 function editProfile(e, afterFn) {
   const cur = getPersonProfile(e);
   let likes = cur.likes, dislikes = cur.dislikes, memo = cur.memo;
+  const dates = Object.assign({}, cur.dates);
   const drawProf = () => {
     const lIn = h("input", { className:"gift-search", type:"text", value:likes, placeholder:"예: 와인, 꽃, 한우, 향수, 조용한 곳" });
     const dIn = h("input", { className:"gift-search", type:"text", value:dislikes, placeholder:"예: 갑각류, 단 것, 진한 향, 시끄러운 곳" });
@@ -1269,23 +1289,54 @@ function editProfile(e, afterFn) {
         lIn.value = likes;
       }, `+ ${tag}`)));
 
+    const dateRows = h("div", { className:"menu-list", style:"margin-top:6px" }, KEY_DATE_PRESETS.map(([dk, dl, kind]) => {
+      const val = dates[dk] || "";
+      const dtIn = h("input", {
+        type:"date", value:val,
+        style:"height:38px;padding:0 8px;border:1.5px solid rgba(47,43,120,.14);border-radius:10px;background:#fff;color:var(--ink);font:600 13px/1 var(--body);flex-shrink:0;"
+      });
+      dtIn.onchange = () => { dates[dk] = dtIn.value; };
+      const addBtn = btn("rec-mini-btn", async () => {
+        const raw = (dates[dk] || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) { toast("먼저 날짜를 골라 주세요!"); return; }
+        const [yy, mm, dd] = raw.split("-").map(Number);
+        const evName = `${e.label} ${dl}`;
+        if ((S.events || []).some(x => x.name === evName)) { toast("이미 등록된 기념일이에요!"); return; }
+        await call("events", {
+          name: evName, kind, track: kind === "anniversary" ? "milestone" : "yearly",
+          calendar: "solar", year: yy, month: mm, day: dd,
+          nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+          custom_alarm: "", relation: e.relation || inferRelation(evName, kind, ""),
+          contact_note: e.contact_note || dl
+        });
+        savePersonProfile(e, { likes, dislikes, memo, dates });
+        await load();
+        toast(`‘${evName}’ 기념일로 바로 추가했어요!`);
+      }, "등록");
+      return h("div", { style:"display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid rgba(47,43,120,.09);border-radius:12px;background:#fff;" },
+        h("span", { style:"flex:1;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink);" }, dl),
+        dtIn, addBtn);
+    }));
+
     const ok = btn("go ready", () => {
-      savePersonProfile(e, { likes, dislikes, memo });
+      savePersonProfile(e, { likes, dislikes, memo, dates });
       if (afterFn) afterFn();
-      else { flow.close(); toast(`${e.label} 취향과 메모를 저장했어요!`); }
-    }, "취향 메모 저장하기");
+      else { flow.close(); toast(`${e.label} 취향과 날짜를 저장했어요!`); }
+    }, "취향과 날짜 저장하기");
 
     page("ready", 1, 1, afterFn || null,
       `${e.label}에 대해 기억해 둘까요?`,
       h("div", { className:"al-sec" },
-        h("p", { className:"al-sec-title" }, "좋아하는 것"),
+        h("p", { className:"al-sec-title" }, "함께 기억해 둘 날짜 (선택)"),
+        dateRows,
+        h("p", { className:"al-sec-title", style:"margin-top:16px" }, "좋아하는 것"),
         lIn,
         chipRow,
         h("p", { className:"al-sec-title", style:"margin-top:14px" }, "피할 것, 알레르기"),
         dIn,
         h("p", { className:"al-sec-title", style:"margin-top:14px" }, "사이즈, 기타 메모"),
         mIn,
-        h("p", { className:"next-hint" }, "적어 두면 선물과 식당 추천에서 좋아하는 건 올리고 피할 건 자동으로 빼요.")),
+        h("p", { className:"next-hint" }, "날짜 옆 ‘등록’을 누르면 바로 기념일 목록에도 추가돼요.")),
       foot(ok));
   };
   drawProf();
