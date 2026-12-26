@@ -39,6 +39,18 @@ svg { display:block; }
 .num { font-family:Num,system-ui,sans-serif; fill:#2a1a22; text-anchor:middle; }
 .who { font-size:32px; font-weight:800; line-height:1.2; letter-spacing:-.03em; text-align:center; }
 .when { margin-top:5px; font-size:15px; opacity:.82; text-align:center; }
+.when-btn { display:inline-flex; align-items:center; gap:5px; margin-top:5px; padding:6px 13px; border:0; border-radius:999px; background:rgba(255,255,255,.55); color:var(--ink); font:600 14px/1.2 var(--body); cursor:pointer; transition:transform .12s ease,background .15s ease; }
+.when-btn:active { transform:scale(.96); background:rgba(255,255,255,.85); }
+.when-btn .edit-ic { font-size:12px; opacity:.65; }
+.when-btn.warn-year { background:rgba(255,90,54,.16); color:#b83116; }
+.ed-grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:8px; margin-top:8px; }
+.ed-field { display:flex; flex-direction:column; gap:5px; }
+.ed-field label { font-size:12px; font-weight:700; opacity:.72; padding-left:2px; }
+.ed-field input { width:100%; height:50px; padding:0 12px; border:1.5px solid rgba(47,43,120,.14); border-radius:14px; background:#fff; color:var(--ink); font:700 18px/1 var(--body); text-align:center; }
+.ed-field input:focus { outline:none; border-color:var(--ink); }
+.ed-tog { display:flex; gap:8px; margin-top:12px; }
+.ed-tog button { flex:1; min-height:42px; border:1.5px solid rgba(47,43,120,.14); border-radius:12px; background:#fff; color:var(--ink); font:700 14px/1 var(--body); cursor:pointer; }
+.ed-tog button.on { border-color:var(--ink); background:var(--ink); color:#fff; }
 .acts { width:100%; max-width:400px; margin-top:22px; display:grid; gap:10px; }
 .pair { display:flex; gap:10px; }
 .go { flex:1; min-height:60px; border-radius:20px; background:var(--btn); color:var(--btn-fg); font-weight:800; font-size:18px; padding:0 18px; transition:transform .12s; }
@@ -792,7 +804,10 @@ function stage(e) {
     acts = [btn("ticket", () => plan(e, e.pick), pic(e.pick), h("span", {}, stripPrice(e.words))), h("div", { className:"pair" }, slider(e), named(more()))];
   } else acts = [h("div", { className:"pair" }, btn("go", () => plan(e), e.kind === "memorial" ? "어떻게 보낼지 정하기" : e.days > 7 ? "미리 정해 두기" : "뭐 할지 정하기"), named(more()))];
   return h("section", { className:"stage " + (e ? m + (isDev ? " devil" : "") : "hello solo") }, bubble, body, h("h1", { className:"who" }, e ? e.label : "앙라미"),
-    e ? h("p", { className:"when" }, dateText(e)) : null,
+    e ? h("button", { type:"button", className:"when-btn" + (!e.year ? " warn-year" : ""), onclick:() => editDate(e), "aria-label":"날짜 바로 바꾸기" },
+      h("span", {}, e.year ? dateText(e) : `${dateText(e)} · 연도 입력`),
+      h("span", { className:"edit-ic" }, "✎")
+    ) : null,
     (e && e.status === "open") ? h("button", { type:"button", className:"alarm-pill", onclick:() => editAlarms(e), "aria-label":"알림 방식 바꾸기" },
       isDev ? `😈 악라미 잔소리 중 (${(e.channels || []).length}채널) ›` : `${styleObj(e.nag_style, e.nag).name} (${(e.channels || []).length}채널) ›`
     ) : (isDev ? h("span", { className:"devil-badge" }, "😈 악라미 잔소리 중") : null),
@@ -864,7 +879,7 @@ function later(e) {
     open ? o("⏭️ 패스", () => act("close", { id:e.id, status:"skipped" })) : null,
     open ? null : o("↩️ 되돌리기", () => act("close", { id:e.id, status:"open" })),
     o("🔔 알림", () => { sheet.close(); editAlarms(e); }),
-    o("📅 날짜", () => { sheet.close(); add(e); }),
+    o("📅 날짜", () => { sheet.close(); editDate(e); }),
     o("🗑️ 삭제", ev => { const b = ev.currentTarget; if (b.dataset.sure) return act("events/delete", { id:e.id }, () => { at = null; }); b.dataset.sure = 1; b.textContent = "진짜요? 한 번 더 탭"; }, "hot")));
   const kids = sheet.querySelectorAll(".opts button"); if (kids.length % 2) kids[kids.length - 1].classList.add("full");
   sheet.showModal();
@@ -1461,6 +1476,73 @@ function mealWizard(e, backFn, onPick) {
 }
 
 /* ── 메인 화면에서 알림 방식만 빠르게 수정 ── */
+function editDate(e) {
+  let yr = e.year ? String(e.year) : "";
+  let mo = e.month ? String(e.month) : "";
+  let dy = e.day ? String(e.day) : "";
+  let cal = e.calendar || "solar";
+  let trk = e.track || (e.kind === "anniversary" ? "milestone" : "yearly");
+
+  const draw = () => {
+    const yIn = h("input", { type:"tel", inputMode:"numeric", maxLength:4, placeholder:"예: 2023", value:yr });
+    const mIn = h("input", { type:"tel", inputMode:"numeric", maxLength:2, placeholder:"1~12", value:mo });
+    const dIn = h("input", { type:"tel", inputMode:"numeric", maxLength:2, placeholder:"1~31", value:dy });
+    const pv = h("div", { className:"ms-preview" });
+    const ok = btn("go", () => {
+      const y = Number(yr), m = Number(mo), d = Number(dy);
+      if (!isValidYear(y) || m < 1 || m > 12 || d < 1 || d > 31) return;
+      if (cal === "solar" && !validIsoDate(y, m, d)) return;
+      act("events/update", {
+        id: e.id, name: e.name, kind: e.kind, track: trk, calendar: cal,
+        year: y, month: m, day: d,
+        nag: Boolean(e.nag), nag_style: e.nag_style || (e.nag ? "escalation" : "gentle"),
+        channels: e.channels || ["push"], custom_alarm: e.custom_alarm || "",
+        relation: e.relation, contact_note: e.contact_note
+      }, () => {
+        at = e.id;
+        toast(`${e.label} 날짜를 ${y}.${m}.${d}로 바꿨어요!`);
+      });
+    }, "날짜 저장하기");
+
+    const sync = () => {
+      const y = Number(yr), m = Number(mo), d = Number(dy);
+      const valid = isValidYear(y) && m >= 1 && m <= 12 && d >= 1 && d <= 31 && (cal !== "solar" || validIsoDate(y, m, d));
+      ok.disabled = !valid;
+      ok.classList.toggle("ready", valid);
+      if (!yr) pv.textContent = "연도 4자리를 넣으면 다음 D-day와 주년이 정확히 계산돼요.";
+      else if (!valid) pv.textContent = "올바른 연·월·일을 입력해 주세요.";
+      else if (trk === "milestone" && cal === "solar") {
+        const ms = nextMilestoneDate({ year:y, month:m, day:d }, seoulToday());
+        pv.textContent = ms ? `다음 자동 알림: ${ms.label} (${ms.iso})` : "곧 다가오는 기념일을 계산했어요.";
+      } else {
+        pv.textContent = `${cal === "lunar" ? "음력" : "양력"} ${y}년 ${m}월 ${d}일로 저장돼요.`;
+      }
+    };
+    yIn.oninput = () => { yr = yIn.value.replace(/\D/g, "").slice(0, 4); yIn.value = yr; sync(); };
+    mIn.oninput = () => { mo = mIn.value.replace(/\D/g, "").slice(0, 2); mIn.value = mo; sync(); };
+    dIn.oninput = () => { dy = dIn.value.replace(/\D/g, "").slice(0, 2); dIn.value = dy; sync(); };
+    sync();
+
+    const calRow = h("div", { className:"ed-tog" },
+      btn(cal === "solar" ? "on" : "", () => { cal = "solar"; draw(); }, "양력"),
+      btn(cal === "lunar" ? "on" : "", () => { cal = "lunar"; draw(); }, "음력"));
+    const trkRow = e.kind === "anniversary" ? h("div", { className:"ed-tog" },
+      btn(trk === "milestone" ? "on" : "", () => { trk = "milestone"; draw(); }, "100일·200일 자동"),
+      btn(trk === "yearly" ? "on" : "", () => { trk = "yearly"; draw(); }, "매년 같은 날만")) : null;
+
+    page("ready", 1, 1, null,
+      `${e.label} 날짜를 바꿔 볼까요?`,
+      h("div", { className:"al-sec" },
+        h("div", { className:"ed-grid" },
+          h("div", { className:"ed-field" }, h("label", {}, "연도 (필수)"), yIn),
+          h("div", { className:"ed-field" }, h("label", {}, "월"), mIn),
+          h("div", { className:"ed-field" }, h("label", {}, "일"), dIn)),
+        calRow, trkRow, pv),
+      foot(ok));
+  };
+  draw();
+}
+
 function editAlarms(e) {
   let selStyle = e.nag_style || (e.nag ? "escalation" : "gentle");
   let selCh = new Set(normalizeChannels(e.channels, e.nag));
