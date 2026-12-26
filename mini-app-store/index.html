@@ -1182,137 +1182,160 @@ function setupWizard() {
                 btn("rec-mini-btn", () => editAlarms(ev), "알림")));
           }))) : null;
 
-      const isDev = selStyle === "devil";
-      const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
-      const dlIn = g.isCustom ? h("input", { type:"text", value:customDayLabel, placeholder:"예: 생일, 첫 만남, 입사일" }) : null;
-      const ok = btn("go", async () => {
-        const baseName = (nm || "").trim();
-        const hasMain = g.isParents ? swDateValid(mainD) : Boolean(baseName && swDateValid(mainD));
-        const hasDad = Boolean(dadD && swDateValid(dadD));
-        const hasPWed = Boolean(pWedD && swDateValid(pWedD));
-        const hasExtra = Boolean(extraD && swDateValid(extraD));
-        const hasCustom = customs.some(c => (c.label || "").trim() && swDateValid(c.date));
-        if (!hasMain && !hasDad && !hasPWed && !hasExtra && !hasCustom) return;
-        ok.disabled = true;
-        await withBusy("등록 중이에요...", async () => {
-          const existing = new Set((S.events || []).map(x => x.name));
-          const chArr = Array.from(selCh);
-          const nagFlag = isDev || selStyle === "escalation";
-          const noteVal = g.isCustom ? (baseName || "기타") : g.title;
-          let added = 0;
-          const pushEv = async (name, kind, track, dObj) => {
-            if (!name || !dObj || !swDateValid(dObj) || existing.has(name)) return;
-            await call("events", {
-              name, kind, track, calendar: dObj.calendar,
-              year: Number(dObj.year), month: Number(dObj.month), day: Number(dObj.day),
-              nag: nagFlag, nag_style: selStyle, channels: chArr,
-              custom_alarm: "", relation: g.rel, contact_note: noteVal
-            });
-            existing.add(name);
-            added++;
-          };
-          if (g.isParents) {
-            if (hasMain) await pushEv("엄마 생신", "birthday", "yearly", mainD);
-            if (hasDad) await pushEv("아빠 생신", "birthday", "yearly", dadD);
-            if (hasPWed) await pushEv("부모님 결혼기념일", "anniversary", "milestone", pWedD);
-          } else if (g.isCustom) {
-            const labelTxt = (customDayLabel || "중요한 날").trim();
-            const fullName = `${baseName} ${labelTxt}`.trim();
-            if (hasMain) await pushEv(fullName, /생일|생신/.test(labelTxt) ? "birthday" : "anniversary", /생일|생신/.test(labelTxt) ? "yearly" : "milestone", mainD);
-          } else {
-            if (hasMain) await pushEv(baseName, "birthday", "yearly", mainD);
-            if (hasExtra) await pushEv(g.eName || "기념일", "anniversary", "milestone", extraD);
-          }
-          for (const c of customs) {
-            const cName = (c.label || "").trim();
-            if (!cName || !swDateValid(c.date)) continue;
-            const fullC = g.isCustom && baseName && !cName.includes(baseName) ? `${baseName} ${cName}` : cName;
-            await pushEv(fullC, /생일|생신/.test(cName) ? "birthday" : "anniversary", /생일|생신/.test(cName) ? "yearly" : "milestone", c.date);
-          }
-          await load();
-          flow.classList.remove("flow-devil");
-          toast(added ? `${g.isCustom ? baseName : g.title} 날짜 ${added}건을 추가했어요!` : "이미 같은 이름이 등록되어 있어요.");
-          showPicker();
+      const drawStepDate = () => {
+        flow.classList.remove("flow-devil");
+        const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
+        const dlIn = g.isCustom ? h("input", { type:"text", value:customDayLabel, placeholder:"예: 생일, 첫 만남, 입사일" }) : null;
+        const nextBtn = btn("go", () => {
+          const baseName = (nm || "").trim();
+          const hasMain = g.isParents ? swDateValid(mainD) : Boolean(baseName && swDateValid(mainD));
+          const hasDad = Boolean(dadD && swDateValid(dadD));
+          const hasPWed = Boolean(pWedD && swDateValid(pWedD));
+          const hasExtra = Boolean(extraD && swDateValid(extraD));
+          const hasCustom = customs.some(c => (c.label || "").trim() && swDateValid(c.date));
+          if (!hasMain && !hasDad && !hasPWed && !hasExtra && !hasCustom) return;
+          drawStepAlarm();
+        }, "다음: 알림 방식 고르기 ›");
+
+        const sync = () => {
+          const baseName = (nm || "").trim();
+          const hasMain = g.isParents ? swDateValid(mainD) : Boolean(baseName && swDateValid(mainD));
+          const hasDad = Boolean(dadD && swDateValid(dadD));
+          const hasPWed = Boolean(pWedD && swDateValid(pWedD));
+          const hasExtra = Boolean(extraD && swDateValid(extraD));
+          const hasCustom = customs.some(c => (c.label || "").trim() && swDateValid(c.date));
+          const ready = hasMain || hasDad || hasPWed || hasExtra || hasCustom;
+          nextBtn.disabled = !ready;
+          nextBtn.classList.toggle("ready", ready);
+        };
+        nIn.oninput = () => { nm = nIn.value; sync(); };
+        if (dlIn) dlIn.oninput = () => { customDayLabel = dlIn.value; sync(); };
+        sync();
+
+        const customEls = customs.map((c, idx) => {
+          const clIn = h("input", { type:"text", value:c.label, placeholder:"예: 칠순, 프로포즈한 날, 처음 만난 날" });
+          clIn.oninput = () => { c.label = clIn.value; sync(); };
+          return h("div", { className:"sw-field" },
+            h("div", { className:"sw-extra-head" },
+              h("label", {}, `추가 기념일 ${idx + 1}`),
+              btn("sw-del-btn", () => { customs.splice(idx, 1); drawStepDate(); }, "삭제")),
+            clIn,
+            swDatePicker(c.date, sync));
         });
-      }, "저장하고 돌아가기");
 
-      const sync = () => {
-        const baseName = (nm || "").trim();
-        const hasMain = g.isParents ? swDateValid(mainD) : Boolean(baseName && swDateValid(mainD));
-        const hasDad = Boolean(dadD && swDateValid(dadD));
-        const hasPWed = Boolean(pWedD && swDateValid(pWedD));
-        const hasExtra = Boolean(extraD && swDateValid(extraD));
-        const hasCustom = customs.some(c => (c.label || "").trim() && swDateValid(c.date));
-        const ready = hasMain || hasDad || hasPWed || hasExtra || hasCustom;
-        ok.disabled = !ready;
-        ok.classList.toggle("ready", ready);
+        const addCustomBtn = btn("sw-add-btn", () => {
+          customs.push({ label:"", date:{ year:"", month:"", day:"", calendar:"solar" } });
+          drawStepDate();
+        }, "+ 기념할 날 직접 추가");
+
+        const bodyFields = g.isParents ? [
+          h("div", { className:"sw-field" }, h("label", {}, "엄마 생신"), swDatePicker(mainD, sync)),
+          h("div", { className:"sw-field" }, h("label", {}, "아빠 생신"), swDatePicker(dadD, sync)),
+          h("div", { className:"sw-field" }, h("label", {}, "부모님 결혼기념일 (선택)"), swDatePicker(pWedD, sync))
+        ] : g.isCustom ? [
+          h("div", { className:"sw-field" }, h("label", {}, "관계 또는 이름"), nIn),
+          h("div", { className:"sw-field" }, h("label", {}, "중요한 날 이름"), dlIn),
+          h("div", { className:"sw-field" }, h("label", {}, "날짜 (양력/음력)"), swDatePicker(mainD, sync))
+        ] : [
+          h("div", { className:"sw-field" }, h("label", {}, linked.length ? "새 이름 또는 호칭" : "이름 또는 호칭"), nIn),
+          h("div", { className:"sw-field" }, h("label", {}, g.dLabel), swDatePicker(mainD, sync)),
+          extraD ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), swDatePicker(extraD, sync)) : null
+        ];
+
+        page("hello", 2, 3, showPicker, g.isCustom ? "중요한 날을 입력해 주세요" : `${g.title} 날짜 입력`,
+          h("div", { className:"al-sec", style:"overflow-x:hidden;min-width:0;" },
+            linkedBox,
+            h("div", { className:"sw-card" },
+              ...bodyFields,
+              ...customEls,
+              addCustomBtn)),
+          foot(nextBtn));
       };
-      nIn.oninput = () => { nm = nIn.value; sync(); };
-      if (dlIn) dlIn.oninput = () => { customDayLabel = dlIn.value; sync(); };
-      sync();
 
-      const alarmPicker = h("div", { className:"sw-field" },
-        h("label", {}, "어떻게 깨워 드릴까요? (핵심)"),
-        h("div", { className:"sw-alarm-row" },
-          btn("sw-al-card" + (!isDev ? " on-ang" : ""), () => { selStyle = "gentle"; drawGroup(); },
-            h("b", {}, "앙라미 (가볍게)"), h("span", {}, "D-1에 부드럽게 한 번")),
-          btn("sw-al-card" + (isDev ? " on-ak" : ""), () => { selStyle = "devil"; drawGroup(); },
-            h("b", {}, "악라미 (지독하게)"), h("span", {}, "D-7부터 매일 확실하게"))),
-        h("div", { className:"sw-ch-row" },
-          NAG_STYLES.filter(x => x.id !== "gentle" && x.id !== "devil").map(x =>
-            btn("sw-ch-chip" + (selStyle === x.id ? " on" : ""), () => { selStyle = x.id; drawGroup(); }, x.name))),
-        h("p", { className:"next-hint", style:"margin:4px 0 2px;text-align:left;" },
-          `${(NAG_STYLES.find(x => x.id === selStyle) || {}).timeline || ""}`),
-        h("div", { className:"sw-ch-row" },
-          ["push", "alarm", "mail", "sms", "call", "calendar"].map(cid => {
-            const c = ALERT_CHANNELS.find(x => x.id === cid) || { id:cid, name:cid, ico:"" };
-            return btn("sw-ch-chip" + (selCh.has(cid) ? " on" : ""), () => {
-              if (selCh.has(cid) && selCh.size > 1) selCh.delete(cid);
-              else selCh.add(cid);
-              drawGroup();
-            }, `${c.ico || ""} ${c.name}`.trim());
-          })));
+      const drawStepAlarm = () => {
+        const isDev = selStyle === "devil";
+        const ok = btn("go ready", async () => {
+          const baseName = (nm || "").trim();
+          const hasMain = g.isParents ? swDateValid(mainD) : Boolean(baseName && swDateValid(mainD));
+          const hasDad = Boolean(dadD && swDateValid(dadD));
+          const hasPWed = Boolean(pWedD && swDateValid(pWedD));
+          const hasExtra = Boolean(extraD && swDateValid(extraD));
+          ok.disabled = true;
+          await withBusy("등록 중이에요...", async () => {
+            const existing = new Set((S.events || []).map(x => x.name));
+            const chArr = Array.from(selCh);
+            const nagFlag = isDev || selStyle === "escalation";
+            const noteVal = g.isCustom ? (baseName || "기타") : g.title;
+            let added = 0;
+            const pushEv = async (name, kind, track, dObj) => {
+              if (!name || !dObj || !swDateValid(dObj) || existing.has(name)) return;
+              await call("events", {
+                name, kind, track, calendar: dObj.calendar,
+                year: Number(dObj.year), month: Number(dObj.month), day: Number(dObj.day),
+                nag: nagFlag, nag_style: selStyle, channels: chArr,
+                custom_alarm: "", relation: g.rel, contact_note: noteVal
+              });
+              existing.add(name);
+              added++;
+            };
+            if (g.isParents) {
+              if (hasMain) await pushEv("엄마 생신", "birthday", "yearly", mainD);
+              if (hasDad) await pushEv("아빠 생신", "birthday", "yearly", dadD);
+              if (hasPWed) await pushEv("부모님 결혼기념일", "anniversary", "milestone", pWedD);
+            } else if (g.isCustom) {
+              const labelTxt = (customDayLabel || "중요한 날").trim();
+              const fullName = `${baseName} ${labelTxt}`.trim();
+              if (hasMain) await pushEv(fullName, /생일|생신/.test(labelTxt) ? "birthday" : "anniversary", /생일|생신/.test(labelTxt) ? "yearly" : "milestone", mainD);
+            } else {
+              if (hasMain) await pushEv(baseName, "birthday", "yearly", mainD);
+              if (hasExtra) await pushEv(g.eName || "기념일", "anniversary", "milestone", extraD);
+            }
+            for (const c of customs) {
+              const cName = (c.label || "").trim();
+              if (!cName || !swDateValid(c.date)) continue;
+              const fullC = g.isCustom && baseName && !cName.includes(baseName) ? `${baseName} ${cName}` : cName;
+              await pushEv(fullC, /생일|생신/.test(cName) ? "birthday" : "anniversary", /생일|생신/.test(cName) ? "yearly" : "milestone", c.date);
+            }
+            await load();
+            flow.classList.remove("flow-devil");
+            toast(added ? `${g.isCustom ? baseName : g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
+            showPicker();
+          });
+        }, "저장하고 완료하기");
 
-      const customEls = customs.map((c, idx) => {
-        const clIn = h("input", { type:"text", value:c.label, placeholder:"예: 칠순, 프로포즈한 날, 처음 만난 날" });
-        clIn.oninput = () => { c.label = clIn.value; sync(); };
-        return h("div", { className:"sw-field" },
-          h("div", { className:"sw-extra-head" },
-            h("label", {}, `추가 기념일 ${idx + 1}`),
-            btn("sw-del-btn", () => { customs.splice(idx, 1); drawGroup(); }, "삭제")),
-          clIn,
-          swDatePicker(c.date, sync));
-      });
+        const alarmPicker = h("div", { className:"sw-field" },
+          h("label", {}, "알림 강도"),
+          h("div", { className:"sw-alarm-row" },
+            btn("sw-al-card" + (!isDev ? " on-ang" : ""), () => { selStyle = "gentle"; drawStepAlarm(); },
+              h("b", {}, "앙라미 (가볍게)"), h("span", {}, "D-1에 부드럽게 한 번")),
+            btn("sw-al-card" + (isDev ? " on-ak" : ""), () => { selStyle = "devil"; drawStepAlarm(); },
+              h("b", {}, "악라미 (지독하게)"), h("span", {}, "D-7부터 매일 확실하게"))),
+          h("div", { className:"sw-ch-row" },
+            NAG_STYLES.filter(x => x.id !== "gentle" && x.id !== "devil").map(x =>
+              btn("sw-ch-chip" + (selStyle === x.id ? " on" : ""), () => { selStyle = x.id; drawStepAlarm(); }, x.name))),
+          h("p", { className:"next-hint", style:"margin:6px 0 4px;text-align:left;" },
+            `${(NAG_STYLES.find(x => x.id === selStyle) || {}).timeline || ""}`));
 
-      const addCustomBtn = btn("sw-add-btn", () => {
-        customs.push({ label:"", date:{ year:"", month:"", day:"", calendar:"solar" } });
-        drawGroup();
-      }, "+ 기념할 날 직접 추가");
+        const chPicker = h("div", { className:"sw-field" },
+          h("label", {}, "받을 채널 (복수 선택)"),
+          h("div", { className:"sw-ch-row" },
+            ["push", "alarm", "mail", "sms", "call", "calendar"].map(cid => {
+              const c = ALERT_CHANNELS.find(x => x.id === cid) || { id:cid, name:cid, ico:"" };
+              return btn("sw-ch-chip" + (selCh.has(cid) ? " on" : ""), () => {
+                if (selCh.has(cid) && selCh.size > 1) selCh.delete(cid);
+                else selCh.add(cid);
+                drawStepAlarm();
+              }, `${c.ico || ""} ${c.name}`.trim());
+            })));
 
-      const bodyFields = g.isParents ? [
-        h("div", { className:"sw-field" }, h("label", {}, "엄마 생신"), swDatePicker(mainD, sync)),
-        h("div", { className:"sw-field" }, h("label", {}, "아빠 생신"), swDatePicker(dadD, sync)),
-        h("div", { className:"sw-field" }, h("label", {}, "부모님 결혼기념일 (선택)"), swDatePicker(pWedD, sync))
-      ] : g.isCustom ? [
-        h("div", { className:"sw-field" }, h("label", {}, "관계 또는 이름"), nIn),
-        h("div", { className:"sw-field" }, h("label", {}, "중요한 날 이름"), dlIn),
-        h("div", { className:"sw-field" }, h("label", {}, "날짜 (양력/음력)"), swDatePicker(mainD, sync))
-      ] : [
-        h("div", { className:"sw-field" }, h("label", {}, linked.length ? "새 이름 또는 호칭" : "이름 또는 호칭"), nIn),
-        h("div", { className:"sw-field" }, h("label", {}, g.dLabel), swDatePicker(mainD, sync)),
-        extraD ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), swDatePicker(extraD, sync)) : null
-      ];
+        page(isDev ? "ring" : "ready", 3, 3, drawStepDate, "어떻게 깨워 드릴까요?",
+          h("div", { className:"al-sec", style:"overflow-x:hidden;min-width:0;" },
+            h("div", { className:"sw-card" }, alarmPicker, chPicker)),
+          foot(ok));
+        flow.classList.toggle("flow-devil", isDev);
+      };
 
-      page(isDev ? "ring" : "hello", 2, 2, showPicker, g.isCustom ? "새로운 관계 추가" : `${g.title} 날짜 관리`,
-        h("div", { className:"al-sec", style:"overflow-x:hidden;min-width:0;" },
-          linkedBox,
-          h("div", { className:"sw-card" },
-            alarmPicker,
-            ...bodyFields,
-            ...customEls,
-            addCustomBtn)),
-        foot(ok));
-      flow.classList.toggle("flow-devil", isDev);
+      drawStepDate();
     };
     drawGroup();
   };
@@ -1337,7 +1360,7 @@ function setupWizard() {
           h("span", { className:"m-sub" }, "관계 이름과 중요한 날을 자유롭게 등록해요")),
         h("span", { className:"m-go" }, "›"))
     );
-    page("hello", 1, 2, null, "누구 날짜를 관리할까요?",
+    page("hello", 1, 3, null, "누구 날짜를 관리할까요?",
       h("div", { className:"al-sec" },
         h("p", { className:"next-hint", style:"margin:0 0 10px" }, "언제든 관계별로 추가하고 날짜와 알림을 바꿀 수 있어요."),
         list));
