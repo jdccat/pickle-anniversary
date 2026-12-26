@@ -43,6 +43,7 @@ svg { display:block; }
 .when-btn:active { transform:scale(.96); background:rgba(255,255,255,.85); }
 .when-btn .edit-ic { font-size:12px; opacity:.65; }
 .when-btn.warn-year { background:rgba(255,90,54,.16); color:#b83116; }
+.dplus-tag { margin-top:4px; font-size:12px; font-weight:600; color:var(--ink); opacity:.58; letter-spacing:.01em; text-align:center; }
 .ed-grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:8px; margin-top:8px; }
 .ed-field { display:flex; flex-direction:column; gap:5px; }
 .ed-field label { font-size:12px; font-weight:700; opacity:.72; padding-left:2px; }
@@ -777,13 +778,24 @@ function says(e, m) {
   return ["아직 여유 있어요. 잊고 계시다가 때 되면 제가 깨울게요.", "느긋하게 계세요. 제가 캘린더 대신 외우고 있어요.", `${e.days}일 남았어요. 미리 정해 두면 그때 가뿐하죠.`];
 }
 function dateText(e) {
-  const d = new Date(e.date + "T00:00:00Z");
+  const mainIso = e.track === "milestone" && e.month && e.day ? nextSolarDate(e, seoulToday()) : e.date;
+  const d = new Date((mainIso || e.date) + "T00:00:00Z");
   const base = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${"일월화수목금토"[d.getUTCDay()]}요일`;
-  if (e.track === "milestone" && e.milestone_label) {
-    return [base, `다음 ${e.milestone_label}`, e.days_since ? `${e.days_since}일째` : null].filter(Boolean).join("   ");
-  }
   const nth = e.nth && (e.kind === "anniversary" ? `${e.nth}주년` : e.kind === "birthday" ? `${e.nth}번째` : `${e.nth}주기`);
   return [base, e.calendar === "lunar" && `음력 ${e.month}월 ${e.day}일`, nth].filter(Boolean).join("   ");
+}
+function dPlusText(e) {
+  if (!e || !e.year) return null;
+  let ds = e.days_since;
+  if (!ds && e.month && e.day && e.calendar === "solar" && validIsoDate(Number(e.year), Number(e.month), Number(e.day))) {
+    const start = Date.UTC(Number(e.year), Number(e.month) - 1, Number(e.day));
+    const now = Date.parse(seoulToday() + "T00:00:00Z");
+    const diff = Math.floor((now - start) / 86400000);
+    if (diff >= 0) ds = diff + 1;
+  }
+  if (!ds || ds <= 0) return null;
+  const base = `D+${ds.toLocaleString("ko-KR")}`;
+  return e.track === "milestone" && e.milestone_label ? `${base} · 다음 ${e.milestone_label}` : base;
 }
 
 /* ── 첫 화면 ── */
@@ -818,6 +830,7 @@ function stage(e) {
       h("span", {}, e.year ? dateText(e) : `${dateText(e)} · 연도 입력`),
       h("span", { className:"edit-ic" }, "✎")
     ) : null,
+    (e && dPlusText(e)) ? h("p", { className:"dplus-tag" }, dPlusText(e)) : null,
     (e && e.status === "open") ? h("button", { type:"button", className:"alarm-pill", onclick:() => editAlarms(e), "aria-label":"알림 방식 바꾸기" },
       isDev ? `😈 악라미 잔소리 중 (${(e.channels || []).length}채널) ›` : `${styleObj(e.nag_style, e.nag).name} (${(e.channels || []).length}채널) ›`
     ) : (isDev ? h("span", { className:"devil-badge" }, "😈 악라미 잔소리 중") : null),
