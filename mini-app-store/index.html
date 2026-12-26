@@ -91,6 +91,11 @@ svg { display:block; }
 .sw-ch-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .sw-ch-chip { padding:6px 10px; border:1.5px solid rgba(47,43,120,.12); border-radius:999px; background:#fff; color:var(--ink); font:600 12.5px/1 var(--body); cursor:pointer; }
 .sw-ch-chip.on { border-color:var(--ink); background:var(--ink); color:#fff; }
+.busy-ov { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; background:rgba(255,250,242,.58); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .15s ease; }
+.busy-ov.on { opacity:1; pointer-events:auto; }
+.busy-pill { display:flex; align-items:center; gap:10px; padding:14px 20px; border-radius:999px; background:#fff; color:var(--ink); font:700 14.5px/1 var(--body); box-shadow:0 12px 32px rgba(47,43,120,.16); }
+.busy-spin { width:18px; height:18px; border-radius:50%; border:2.5px solid rgba(255,90,54,.2); border-top-color:#ff5a36; animation:busyRot .7s linear infinite; flex:none; }
+@keyframes busyRot { to { transform:rotate(360deg); } }
 .acts { width:100%; max-width:400px; margin-top:22px; display:grid; gap:10px; }
 .pair { display:flex; gap:10px; }
 .go { flex:1; min-height:60px; border-radius:20px; background:var(--btn); color:var(--btn-fg); font-weight:800; font-size:18px; padding:0 18px; transition:transform .12s; }
@@ -482,8 +487,12 @@ const NAG_STYLES = [
   { id:"escalation",   name:"🔥 점점 세게",        sub:"메일→문자→알람→전화",   timeline:"D-7 메일 브리핑, D-3 문자, D-1 폰 알람, 당일 오전 리마인드 전화로 점점 세게 깨워요.", channels:["mail","sms","alarm","call","push"], nag:true },
   { id:"countdown",    name:"📬 카운트다운 메일",  sub:"D-14부터 후보 정리",    timeline:"D-14와 D-7에 선물과 식당 후보를 묶어서 메일로 보내 드려요.", channels:["mail","calendar","notion"], nag:false },
   { id:"morning_call", name:"📞 당일 모닝콜",      sub:"아침 8시 30분 전화",    timeline:"기념일 아침에 전화와 문자 초안으로 확실하게 깨워 드려요.", channels:["call","sms","alarm"], nag:true },
-  { id:"devil",        name:"😈 악라미 총동원",    sub:"D-7부터 전부 울림",     timeline:"악라미 변신! D-7부터 안 챙기면 알람, 문자, 전화, 슬랙까지 총동원해요.", channels:["push","alarm","sms","call","slack","mail"], nag:true },
-  { id:"silent_memo",  name:"📅 캘린더에만 쓱",    sub:"소리 없이 일정 등록",   timeline:"알림은 울리지 않고 캘린더와 노션 체크리스트에만 조용히 적어 둬요.", channels:["calendar","notion"], nag:false },
+  { id:"devil",           name:"😈 악라미 총동원",    sub:"D-7부터 전부 울림",     timeline:"악라미 변신! D-7부터 안 챙기면 알람, 문자, 전화, 슬랙까지 총동원해요.", channels:["push","alarm","sms","call","slack","mail"], nag:true },
+  { id:"mission_promise", name:"✍️ 다짐 문장 미션",   sub:"다짐 입력해야 종료",    timeline:"‘절대 안 까먹을게요’ 같은 다짐 문장을 똑같이 써야 알림이 멈춰요.", channels:["push","alarm","sms"], nag:true },
+  { id:"mission_quiz",    name:"🧠 취향 퀴즈 미션",    sub:"날짜/취향 맞혀야 종료", timeline:"상대방 취향이나 기념일 날짜 퀴즈를 맞혀야 알림이 꺼져요.", channels:["push","alarm","mail"], nag:true },
+  { id:"mission_photo",   name:"📸 인증샷 미션",       sub:"준비 사진 올려야 종료", timeline:"선물, 꽃, 예약 캡처 사진을 올릴 때까지 D-3부터 계속 깨워요.", channels:["push","alarm","sms","call"], nag:true },
+  { id:"mission_relay",   name:"👀 지인 릴레이 예고",  sub:"미응답 시 슬쩍 알림",   timeline:"D-1까지 답이 없으면 ‘지인에게 대신 물어본다’는 유쾌한 경고를 보내요.", channels:["push","sms","mail"], nag:true },
+  { id:"silent_memo",     name:"📅 캘린더에만 쓱",    sub:"소리 없이 일정 등록",   timeline:"알림은 울리지 않고 캘린더와 노션 체크리스트에만 조용히 적어 둬요.", channels:["calendar","notion"], nag:false },
   { id:"custom",       name:"✨ 직접 정하기",      sub:"피클과 창의적 설계",   timeline:"내가 적은 아이디어대로 피클과 함께 나만의 알람 루틴을 만들어요.", channels:["push"], nag:false }
 ];
 const DEFAULT_CHANNELS = nag => nag ? ["mail","sms","alarm","call","push"] : ["push","calendar"];
@@ -755,7 +764,42 @@ async function call(path, data) {
   } catch { if (S) toast("저장하지 못했어요. 다시 시도해 주세요."); return false; }
   finally { busy = false; }
 }
-async function act(path, data, then) { if (await call(path, data)) { sheet.close(); flow.close(); then && then(); draw(); return true; } return false; }
+let busyOv = null, busyCount = 0;
+function showBusy(label) {
+  if (!busyOv) {
+    busyOv = h("div", { className:"busy-ov", "aria-live":"polite", role:"status" },
+      h("div", { className:"busy-pill" },
+        h("span", { className:"busy-spin" }),
+        h("span", { className:"busy-txt" }, label || "저장 중이에요...")));
+    document.body.appendChild(busyOv);
+  }
+  busyOv.querySelector(".busy-txt").textContent = label || "저장 중이에요...";
+  busyCount++;
+  busyOv.classList.add("on");
+}
+function hideBusy() {
+  busyCount = Math.max(0, busyCount - 1);
+  if (busyOv && busyCount === 0) busyOv.classList.remove("on");
+}
+async function withBusy(label, fn) {
+  showBusy(label);
+  try { return await fn(); }
+  finally { hideBusy(); }
+}
+function busyLabelFor(path) {
+  if (path === "events") return "등록 중이에요...";
+  if (path === "events/update") return "저장 중이에요...";
+  if (path === "events/delete") return "삭제 중이에요...";
+  if (path === "pause") return "알림 설정 반영 중이에요...";
+  if (path === "close") return "상태 바꾸는 중이에요...";
+  return "처리 중이에요...";
+}
+async function act(path, data, then) {
+  return withBusy(busyLabelFor(path), async () => {
+    if (await call(path, data)) { sheet.close(); flow.close(); then && then(); draw(); return true; }
+    return false;
+  });
+}
 
 /* ── 자명종 ── */
 const stripPrice = s => String(s || "").replace(/\s*\([^)]*(?:원|만원|만\s*원|₩|~)[^)]*\)\s*$/g, "").trim();
@@ -978,17 +1022,19 @@ function openSeasonalDays() {
       const list = SEASONAL_DAYS.filter(d => picked.has(d.key) && !existing.has(d.name));
       if (!list.length) { flow.close(); return; }
       ok.disabled = true;
-      for (const d of list) {
-        await call("events", {
-          name: d.name, kind: "anniversary", track: "yearly", calendar: "solar",
-          year: yr, month: d.month, day: d.day,
-          nag: false, nag_style: "gentle", channels: ["push", "calendar"],
-          custom_alarm: "", relation: d.rel, contact_note: d.note
-        });
-      }
-      await load();
-      flow.close();
-      toast(`시즌 기념일 ${list.length}건을 추가했어요!`);
+      await withBusy(`시즌 기념일 ${list.length}건 등록 중이에요...`, async () => {
+        for (const d of list) {
+          await call("events", {
+            name: d.name, kind: "anniversary", track: "yearly", calendar: "solar",
+            year: yr, month: d.month, day: d.day,
+            nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+            custom_alarm: "", relation: d.rel, contact_note: d.note
+          });
+        }
+        await load();
+        flow.close();
+        toast(`시즌 기념일 ${list.length}건을 추가했어요!`);
+      });
     }, picked.size ? `선택한 ${picked.size}건 한 번에 담기` : "원하는 날을 골라 주세요");
     ok.disabled = !picked.size;
 
@@ -1115,49 +1161,51 @@ function setupWizard() {
         const baseName = (nm || "").trim();
         if (!baseName || !swDateValid(mainD)) return;
         ok.disabled = true;
-        const existing = new Set((S.events || []).map(x => x.name));
-        const chArr = Array.from(selCh);
-        const nagFlag = isDev || selStyle === "escalation";
-        let added = 0;
-        if (!existing.has(baseName)) {
-          await call("events", {
-            name: baseName, kind: "birthday", track: "yearly", calendar: mainD.calendar,
-            year: Number(mainD.year), month: Number(mainD.month), day: Number(mainD.day),
-            nag: nagFlag, nag_style: selStyle, channels: chArr,
-            custom_alarm: "", relation: g.rel, contact_note: g.title
-          });
-          existing.add(baseName);
-          added++;
-        }
-        if (extraD && swDateValid(extraD)) {
-          const evName = g.eName || "기념일";
-          if (!existing.has(evName)) {
+        await withBusy("등록 중이에요...", async () => {
+          const existing = new Set((S.events || []).map(x => x.name));
+          const chArr = Array.from(selCh);
+          const nagFlag = isDev || selStyle === "escalation";
+          let added = 0;
+          if (!existing.has(baseName)) {
             await call("events", {
-              name: evName, kind: "anniversary", track: "milestone", calendar: extraD.calendar,
-              year: Number(extraD.year), month: Number(extraD.month), day: Number(extraD.day),
+              name: baseName, kind: "birthday", track: "yearly", calendar: mainD.calendar,
+              year: Number(mainD.year), month: Number(mainD.month), day: Number(mainD.day),
+              nag: nagFlag, nag_style: selStyle, channels: chArr,
+              custom_alarm: "", relation: g.rel, contact_note: g.title
+            });
+            existing.add(baseName);
+            added++;
+          }
+          if (extraD && swDateValid(extraD)) {
+            const evName = g.eName || "기념일";
+            if (!existing.has(evName)) {
+              await call("events", {
+                name: evName, kind: "anniversary", track: "milestone", calendar: extraD.calendar,
+                year: Number(extraD.year), month: Number(extraD.month), day: Number(extraD.day),
+                nag: nagFlag, nag_style: selStyle, channels: chArr,
+                custom_alarm: "", relation: g.rel, contact_note: baseName
+              });
+              existing.add(evName);
+              added++;
+            }
+          }
+          for (const c of customs) {
+            const cName = (c.label || "").trim();
+            if (!cName || !swDateValid(c.date) || existing.has(cName)) continue;
+            await call("events", {
+              name: cName, kind: "anniversary", track: "milestone", calendar: c.date.calendar,
+              year: Number(c.date.year), month: Number(c.date.month), day: Number(c.date.day),
               nag: nagFlag, nag_style: selStyle, channels: chArr,
               custom_alarm: "", relation: g.rel, contact_note: baseName
             });
-            existing.add(evName);
+            existing.add(cName);
             added++;
           }
-        }
-        for (const c of customs) {
-          const cName = (c.label || "").trim();
-          if (!cName || !swDateValid(c.date) || existing.has(cName)) continue;
-          await call("events", {
-            name: cName, kind: "anniversary", track: "milestone", calendar: c.date.calendar,
-            year: Number(c.date.year), month: Number(c.date.month), day: Number(c.date.day),
-            nag: nagFlag, nag_style: selStyle, channels: chArr,
-            custom_alarm: "", relation: g.rel, contact_note: baseName
-          });
-          existing.add(cName);
-          added++;
-        }
-        await load();
-        flow.classList.remove("flow-devil");
-        toast(added ? `${g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
-        showPicker();
+          await load();
+          flow.classList.remove("flow-devil");
+          toast(added ? `${g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
+          showPicker();
+        });
       }, "저장하고 다른 관계 고르기");
 
       const sync = () => {
