@@ -66,12 +66,22 @@ svg { display:block; }
 .menu-row.on .m-go { color:#ff5a36; opacity:1; font-size:12.5px; font-weight:700; }
 .sw-badge { flex:none; width:44px; height:44px; border-radius:14px; display:grid; place-items:center; }
 .sw-badge svg { width:22px; height:22px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
-.sw-card { padding:18px 16px; border:1.5px solid rgba(47,43,120,.08); border-radius:20px; background:#fff; box-shadow:0 6px 20px rgba(47,43,120,.05); display:flex; flex-direction:column; gap:14px; }
-.sw-field { display:flex; flex-direction:column; gap:6px; }
+.sw-card { width:100%; max-width:100%; box-sizing:border-box; padding:16px 14px; border:1.5px solid rgba(47,43,120,.08); border-radius:20px; background:#fff; box-shadow:0 6px 20px rgba(47,43,120,.05); display:flex; flex-direction:column; gap:14px; overflow:hidden; }
+.sw-field { width:100%; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; gap:6px; }
 .sw-field label { font-size:12.5px; font-weight:700; color:var(--ink); opacity:.72; padding-left:2px; }
-.sw-field input { width:100%; height:48px; padding:0 14px; border:1.5px solid rgba(47,43,120,.12); border-radius:14px; background:#fbfaf8; color:var(--ink); font:600 15px/1 var(--body); box-sizing:border-box; transition:border-color .15s ease,box-shadow .15s ease,background .15s ease; }
+.sw-field input { width:100%; max-width:100%; min-width:0; height:46px; padding:0 12px; border:1.5px solid rgba(47,43,120,.12); border-radius:14px; background:#fbfaf8; color:var(--ink); font:600 15px/1 var(--body); box-sizing:border-box; transition:border-color .15s ease,box-shadow .15s ease,background .15s ease; }
 .sw-field input:focus { outline:none; background:#fff; border-color:#ff5a36; box-shadow:0 0 0 3px rgba(255,90,54,.14); }
 .sw-field input::placeholder { color:rgba(47,43,120,.36); font-weight:500; }
+.sw-date-block { width:100%; min-width:0; box-sizing:border-box; display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:14px; background:#f7f5f1; }
+.sw-date-grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:6px; width:100%; min-width:0; }
+.sw-date-grid input { height:44px; padding:0 6px; text-align:center; font-size:15px; background:#fff; }
+.sw-cal-tog { display:flex; gap:6px; }
+.sw-cal-tog button { flex:1; height:36px; border:1.5px solid rgba(47,43,120,.12); border-radius:10px; background:#fff; color:var(--ink); font:700 13px/1 var(--body); cursor:pointer; }
+.sw-cal-tog button.on { border-color:var(--ink); background:var(--ink); color:#fff; }
+.sw-extra-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.sw-del-btn { border:0; background:none; color:#c5221f; font:700 12.5px/1 var(--body); cursor:pointer; padding:4px 6px; }
+.sw-add-btn { width:100%; min-height:44px; border:1.5px dashed rgba(47,43,120,.22); border-radius:14px; background:transparent; color:var(--ink); font:700 14px/1 var(--body); cursor:pointer; }
+.sw-add-btn:active { background:rgba(47,43,120,.05); }
 .acts { width:100%; max-width:400px; margin-top:22px; display:grid; gap:10px; }
 .pair { display:flex; gap:10px; }
 .go { flex:1; min-height:60px; border-radius:20px; background:var(--btn); color:var(--btn-fg); font-weight:800; font-size:18px; padding:0 18px; transition:transform .12s; }
@@ -999,9 +1009,28 @@ function swBadge(bg, stroke, pathD) {
   wrap.appendChild(svg);
   return wrap;
 }
+function swDatePicker(obj, onChange) {
+  const yIn = h("input", { type:"tel", inputMode:"numeric", maxLength:4, placeholder:"연도(2023)", value:obj.year });
+  const mIn = h("input", { type:"tel", inputMode:"numeric", maxLength:2, placeholder:"월", value:obj.month });
+  const dIn = h("input", { type:"tel", inputMode:"numeric", maxLength:2, placeholder:"일", value:obj.day });
+  const bSol = btn(obj.calendar === "solar" ? "on" : "", () => { obj.calendar = "solar"; bSol.classList.add("on"); bLun.classList.remove("on"); onChange(); }, "양력");
+  const bLun = btn(obj.calendar === "lunar" ? "on" : "", () => { obj.calendar = "lunar"; bLun.classList.add("on"); bSol.classList.remove("on"); onChange(); }, "음력");
+  yIn.oninput = () => { obj.year = yIn.value.replace(/\D/g, "").slice(0, 4); yIn.value = obj.year; onChange(); };
+  mIn.oninput = () => { obj.month = mIn.value.replace(/\D/g, "").slice(0, 2); mIn.value = obj.month; onChange(); };
+  dIn.oninput = () => { obj.day = dIn.value.replace(/\D/g, "").slice(0, 2); dIn.value = obj.day; onChange(); };
+  return h("div", { className:"sw-date-block" },
+    h("div", { className:"sw-cal-tog" }, bSol, bLun),
+    h("div", { className:"sw-date-grid" }, yIn, mIn, dIn));
+}
+function swDateValid(obj) {
+  const y = Number(obj.year), m = Number(obj.month), d = Number(obj.day);
+  if (!isValidYear(y) || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  return obj.calendar !== "solar" || validIsoDate(y, m, d);
+}
 function setupWizard() {
   const GROUPS = [
-    { key:"spouse", bg:"#ffe3ec", stroke:"#d9386a", icon:"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8Z", title:"배우자 또는 연인", sub:"생일과 결혼한 날, 사귄 날", namePh:"예: 와이프, 남친 이름", rel:"partner", dLabel:"생일", eLabel:"결혼한 날 또는 사귄 날 (선택)", eName:"결혼기념일" },
+    { key:"spouse", bg:"#ffe3ec", stroke:"#d9386a", icon:"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8Z", title:"부부", sub:"배우자 생일과 결혼기념일", namePh:"예: 와이프, 남편 이름", rel:"partner", dLabel:"배우자 생일", eLabel:"결혼기념일 (선택)", eName:"결혼기념일" },
+    { key:"couple", bg:"#fff0f5", stroke:"#e11d74", icon:"M12 21s-6.7-4.3-9-8.6C1.4 9.2 3.1 5.5 6.8 5.1c2-.2 3.6.8 5.2 2.6 1.6-1.8 3.2-2.8 5.2-2.6 3.7.4 5.4 4.1 3.8 7.3-2.3 4.3-9 8.6-9 8.6Z", title:"연인", sub:"연인 생일과 사귄 날", namePh:"예: 남친, 여친 이름", rel:"partner", dLabel:"연인 생일", eLabel:"사귄 날 (선택)", eName:"사귄 날" },
     { key:"mom", bg:"#ffeedb", stroke:"#c45d1a", icon:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", title:"엄마", sub:"생신 (환갑, 칠순 자동 감지)", namePh:"예: 엄마", rel:"parent", dLabel:"생신", eLabel:"", eName:"" },
     { key:"dad", bg:"#e3f0ff", stroke:"#2b5da8", icon:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", title:"아빠", sub:"생신 (환갑, 칠순 자동 감지)", namePh:"예: 아빠", rel:"parent", dLabel:"생신", eLabel:"", eName:"" },
     { key:"kid", bg:"#e1f7ea", stroke:"#1f804f", icon:"M12 2a5 5 0 0 1 5 5v1a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5ZM5 21a7 7 0 0 1 14 0", title:"아이 또는 조카", sub:"생일 (백일, 첫돌 자동 감지)", namePh:"예: 우리 아기 이름", rel:"kid", dLabel:"생일", eLabel:"", eName:"" }
@@ -1009,62 +1038,93 @@ function setupWizard() {
 
   const openGroup = g => {
     let nm = (g.key === "mom" || g.key === "dad") ? g.title : "";
-    let dt = "", ex = "";
-    const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
-    const dIn = h("input", { type:"date" });
-    const eIn = g.eLabel ? h("input", { type:"date" }) : null;
+    const mainD = { year:"", month:"", day:"", calendar:"solar" };
+    const extraD = g.eLabel ? { year:"", month:"", day:"", calendar:"solar" } : null;
+    const customs = [];
 
-    const ok = btn("go", async () => {
-      const baseName = (nm || "").trim();
-      if (!baseName || !/^\d{4}-\d{2}-\d{2}$/.test(dt)) return;
-      ok.disabled = true;
-      const existing = new Set((S.events || []).map(x => x.name));
-      let added = 0;
-      const [yy, mm, dd] = dt.split("-").map(Number);
-      if (!existing.has(baseName)) {
-        await call("events", {
-          name: baseName, kind: "birthday", track: "yearly", calendar: "solar",
-          year: yy, month: mm, day: dd,
-          nag: false, nag_style: "gentle", channels: ["push", "calendar"],
-          custom_alarm: "", relation: g.rel, contact_note: g.title
-        });
-        added++;
-      }
-      if (eIn && /^\d{4}-\d{2}-\d{2}$/.test(ex)) {
-        const [ey, em, ed] = ex.split("-").map(Number);
-        const evName = g.eName || "결혼기념일";
-        if (!existing.has(evName)) {
+    const drawGroup = () => {
+      const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
+      const ok = btn("go", async () => {
+        const baseName = (nm || "").trim();
+        if (!baseName || !swDateValid(mainD)) return;
+        ok.disabled = true;
+        const existing = new Set((S.events || []).map(x => x.name));
+        let added = 0;
+        if (!existing.has(baseName)) {
           await call("events", {
-            name: evName, kind: "anniversary", track: "milestone", calendar: "solar",
-            year: ey, month: em, day: ed,
-            nag: true, nag_style: "escalation", channels: ["push", "calendar"],
-            custom_alarm: "", relation: g.rel, contact_note: baseName
+            name: baseName, kind: "birthday", track: "yearly", calendar: mainD.calendar,
+            year: Number(mainD.year), month: Number(mainD.month), day: Number(mainD.day),
+            nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+            custom_alarm: "", relation: g.rel, contact_note: g.title
           });
+          existing.add(baseName);
           added++;
         }
-      }
-      await load();
-      toast(added ? `${g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
-      showPicker();
-    }, "저장하고 다른 관계 고르기");
+        if (extraD && swDateValid(extraD)) {
+          const evName = g.eName || "기념일";
+          if (!existing.has(evName)) {
+            await call("events", {
+              name: evName, kind: "anniversary", track: "milestone", calendar: extraD.calendar,
+              year: Number(extraD.year), month: Number(extraD.month), day: Number(extraD.day),
+              nag: true, nag_style: "escalation", channels: ["push", "calendar"],
+              custom_alarm: "", relation: g.rel, contact_note: baseName
+            });
+            existing.add(evName);
+            added++;
+          }
+        }
+        for (const c of customs) {
+          const cName = (c.label || "").trim();
+          if (!cName || !swDateValid(c.date) || existing.has(cName)) continue;
+          await call("events", {
+            name: cName, kind: "anniversary", track: "milestone", calendar: c.date.calendar,
+            year: Number(c.date.year), month: Number(c.date.month), day: Number(c.date.day),
+            nag: false, nag_style: "gentle", channels: ["push", "calendar"],
+            custom_alarm: "", relation: g.rel, contact_note: baseName
+          });
+          existing.add(cName);
+          added++;
+        }
+        await load();
+        toast(added ? `${g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
+        showPicker();
+      }, "저장하고 다른 관계 고르기");
 
-    const sync = () => {
-      const ready = Boolean((nm || "").trim() && /^\d{4}-\d{2}-\d{2}$/.test(dt));
-      ok.disabled = !ready;
-      ok.classList.toggle("ready", ready);
+      const sync = () => {
+        const ready = Boolean((nm || "").trim() && swDateValid(mainD));
+        ok.disabled = !ready;
+        ok.classList.toggle("ready", ready);
+      };
+      nIn.oninput = () => { nm = nIn.value; sync(); };
+      sync();
+
+      const customEls = customs.map((c, idx) => {
+        const clIn = h("input", { type:"text", value:c.label, placeholder:"예: 프로포즈한 날, 처음 만난 날" });
+        clIn.oninput = () => { c.label = clIn.value; };
+        return h("div", { className:"sw-field" },
+          h("div", { className:"sw-extra-head" },
+            h("label", {}, `기념할 날 ${idx + 1}`),
+            btn("sw-del-btn", () => { customs.splice(idx, 1); drawGroup(); }, "삭제")),
+          clIn,
+          swDatePicker(c.date, sync));
+      });
+
+      const addCustomBtn = btn("sw-add-btn", () => {
+        customs.push({ label:"", date:{ year:"", month:"", day:"", calendar:"solar" } });
+        drawGroup();
+      }, "+ 기념할 날 직접 추가");
+
+      page("hello", 2, 2, showPicker, `${g.title} 날짜를 입력해 볼까요?`,
+        h("div", { className:"al-sec", style:"overflow-x:hidden;min-width:0;" },
+          h("div", { className:"sw-card" },
+            h("div", { className:"sw-field" }, h("label", {}, "이름 또는 호칭"), nIn),
+            h("div", { className:"sw-field" }, h("label", {}, g.dLabel), swDatePicker(mainD, sync)),
+            extraD ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), swDatePicker(extraD, sync)) : null,
+            ...customEls,
+            addCustomBtn)),
+        foot(ok));
     };
-    nIn.oninput = () => { nm = nIn.value; sync(); };
-    dIn.onchange = () => { dt = dIn.value; sync(); };
-    if (eIn) eIn.onchange = () => { ex = eIn.value; };
-    sync();
-
-    page("hello", 2, 2, showPicker, `${g.title} 날짜만 입력해 볼까요?`,
-      h("div", { className:"al-sec" },
-        h("div", { className:"sw-card" },
-          h("div", { className:"sw-field" }, h("label", {}, "이름 또는 호칭"), nIn),
-          h("div", { className:"sw-field" }, h("label", {}, g.dLabel), dIn),
-          eIn ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), eIn) : null)),
-      foot(ok));
+    drawGroup();
   };
 
   const showPicker = () => {
