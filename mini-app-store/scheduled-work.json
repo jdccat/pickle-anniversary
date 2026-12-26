@@ -1,0 +1,16 @@
+[
+  {
+    "key": "sync-calendar",
+    "kind": "agent",
+    "name": "캘린더와 연락처 가져오기",
+    "description": "애플 캘린더, 구글 캘린더, 연락처에서 공휴일을 빼고 개인 생일과 기념일 후보만 체크박스로 띄워 드려요.",
+    "request": "애플 캘린더, 구글 캘린더, 연락처에서 개인 생일과 기념일만 찾아 앙라미 미니앱의 cal:candidates 키에 JSON 배열([{key, name, kind, calendar, month, day, year, relation, contact_note, source}])로 넣어 주세요. 공휴일이나 어린이날, 어버이날, 스승의날, 크리스마스 같은 공용 기념일은 꼭 빼세요. 미연동 앱은 '아직 (앱 이름) 연동이 안 되어 있어요. 연결해 주시면 바로 불러올게요!'라고 안내해 주세요."
+  },
+  {
+    "key": "due-reminders",
+    "kind": "agent",
+    "name": "기념일 알림 자동 동기화 및 챙기기",
+    "description": "앙라미에서 고른 루틴(조용히, 점점 세게, 카운트다운, 모닝콜, 악라미 총동원, 캘린더에만 쓱, 직접 정하기)과 채널 변경을 감지해 알림을 세팅하고 챙겨요.",
+    "request": "앙라미 evt:*, cfg:paused, req:latest를 읽고 변경 감지와 D-day 알림 예약 작업을 세팅과 갱신해 주세요. gentle(D-1), escalation(D-7, 3, 1, 0), countdown(D-14, 7), morning_call(D-0), devil(D-7~0 악라미), silent_memo(일정만), custom(custom_alarm) 규칙을 따르고, cfg:paused=1이면 쉬세요. 미연동 채널은 '아직 (앱) 연동이 안 되어 있어요'로 안내하고, 다 해 달라면 '저요? 저는 고작 AI인데요?'로 보조하세요."
+  }
+]
