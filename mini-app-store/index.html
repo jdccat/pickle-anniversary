@@ -1145,6 +1145,16 @@ function setupWizard() {
     { key:"kid", bg:"#e1f7ea", stroke:"#1f804f", icon:"M12 2a5 5 0 0 1 5 5v1a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5ZM5 21a7 7 0 0 1 14 0", title:"아이 또는 조카", sub:"생일 (백일, 첫돌 자동 감지)", namePh:"예: 우리 아기 이름", rel:"kid", dLabel:"생일", eLabel:"", eName:"" }
   ];
 
+  const matchGroup = (x, g) => {
+    if (x.contact_note === g.title) return true;
+    if (g.key === "spouse" && (/결혼|아내|남편|와이프|부부/.test(x.name) || (x.relation === "partner" && x.kind === "anniversary" && !/사귄|커플/.test(x.name)))) return true;
+    if (g.key === "couple" && /사귄|커플|여친|남친|연인/.test(x.name)) return true;
+    if (g.key === "mom" && /엄마|어머니|어머님/.test(x.name)) return true;
+    if (g.key === "dad" && /아빠|아버지|아버님/.test(x.name)) return true;
+    if (g.key === "kid" && (x.relation === "kid" || /아기|아들|딸|조카|백일|돌/.test(x.name))) return true;
+    return false;
+  };
+
   const openGroup = g => {
     const defA = getDefaultAlarm();
     let nm = (g.key === "mom" || g.key === "dad") ? g.title : "";
@@ -1155,18 +1165,37 @@ function setupWizard() {
     const customs = [];
 
     const drawGroup = () => {
+      const linked = (S.events || []).filter(x => matchGroup(x, g));
+      const linkedBox = linked.length ? h("div", { className:"sw-card", style:"margin-bottom:12px;" },
+        h("div", { className:"sw-field" },
+          h("label", {}, `등록된 ${g.title} 날짜 (${linked.length}건)`),
+          ...linked.map(ev => {
+            const stInfo = styleObj(ev.nag_style, ev.nag);
+            return h("div", { style:"display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:12px;background:#f7f5f1;" },
+              h("div", { style:"min-width:0;flex:1;" },
+                h("div", { style:"font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" }, ev.label || ev.name),
+                h("div", { style:"font-size:12px;color:var(--ink);opacity:.66;margin-top:2px;" },
+                  `${ev.year ? ev.year + "." : ""}${ev.month}.${ev.day} (${ev.calendar === "lunar" ? "음력" : "양력"}) / ${stInfo.name}`)),
+              h("div", { style:"display:flex;gap:4px;flex:none;" },
+                btn("rec-mini-btn", () => editDate(ev), "날짜"),
+                btn("rec-mini-btn", () => editAlarms(ev), "알림")));
+          }))) : null;
+
       const isDev = selStyle === "devil";
       const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
       const ok = btn("go", async () => {
         const baseName = (nm || "").trim();
-        if (!baseName || !swDateValid(mainD)) return;
+        const hasMain = Boolean(baseName && swDateValid(mainD));
+        const hasExtra = Boolean(extraD && swDateValid(extraD));
+        const hasCustom = customs.some(c => (c.label || "").trim() && swDateValid(c.date));
+        if (!hasMain && !hasExtra && !hasCustom) return;
         ok.disabled = true;
         await withBusy("등록 중이에요...", async () => {
           const existing = new Set((S.events || []).map(x => x.name));
           const chArr = Array.from(selCh);
           const nagFlag = isDev || selStyle === "escalation";
           let added = 0;
-          if (!existing.has(baseName)) {
+          if (hasMain && !existing.has(baseName)) {
             await call("events", {
               name: baseName, kind: "birthday", track: "yearly", calendar: mainD.calendar,
               year: Number(mainD.year), month: Number(mainD.month), day: Number(mainD.day),
@@ -1176,14 +1205,14 @@ function setupWizard() {
             existing.add(baseName);
             added++;
           }
-          if (extraD && swDateValid(extraD)) {
+          if (hasExtra) {
             const evName = g.eName || "기념일";
             if (!existing.has(evName)) {
               await call("events", {
                 name: evName, kind: "anniversary", track: "milestone", calendar: extraD.calendar,
                 year: Number(extraD.year), month: Number(extraD.month), day: Number(extraD.day),
                 nag: nagFlag, nag_style: selStyle, channels: chArr,
-                custom_alarm: "", relation: g.rel, contact_note: baseName
+                custom_alarm: "", relation: g.rel, contact_note: g.title
               });
               existing.add(evName);
               added++;
@@ -1196,20 +1225,23 @@ function setupWizard() {
               name: cName, kind: "anniversary", track: "milestone", calendar: c.date.calendar,
               year: Number(c.date.year), month: Number(c.date.month), day: Number(c.date.day),
               nag: nagFlag, nag_style: selStyle, channels: chArr,
-              custom_alarm: "", relation: g.rel, contact_note: baseName
+              custom_alarm: "", relation: g.rel, contact_note: g.title
             });
             existing.add(cName);
             added++;
           }
           await load();
           flow.classList.remove("flow-devil");
-          toast(added ? `${g.title} 날짜 ${added}건을 저장했어요!` : "이미 같은 이름이 등록되어 있어요.");
+          toast(added ? `${g.title} 날짜 ${added}건을 추가했어요!` : "이미 같은 이름이 등록되어 있어요.");
           showPicker();
         });
-      }, "저장하고 다른 관계 고르기");
+      }, "새 날짜 저장하고 돌아가기");
 
       const sync = () => {
-        const ready = Boolean((nm || "").trim() && swDateValid(mainD));
+        const hasMain = Boolean((nm || "").trim() && swDateValid(mainD));
+        const hasExtra = Boolean(extraD && swDateValid(extraD));
+        const hasCustom = customs.some(c => (c.label || "").trim() && swDateValid(c.date));
+        const ready = hasMain || hasExtra || hasCustom;
         ok.disabled = !ready;
         ok.classList.toggle("ready", ready);
       };
@@ -1240,7 +1272,7 @@ function setupWizard() {
 
       const customEls = customs.map((c, idx) => {
         const clIn = h("input", { type:"text", value:c.label, placeholder:"예: 프로포즈한 날, 처음 만난 날" });
-        clIn.oninput = () => { c.label = clIn.value; };
+        clIn.oninput = () => { c.label = clIn.value; sync(); };
         return h("div", { className:"sw-field" },
           h("div", { className:"sw-extra-head" },
             h("label", {}, `기념할 날 ${idx + 1}`),
@@ -1254,10 +1286,11 @@ function setupWizard() {
         drawGroup();
       }, "+ 기념할 날 직접 추가");
 
-      page(isDev ? "ring" : "hello", 2, 2, showPicker, `${g.title} 날짜와 알림을 정해 볼까요?`,
+      page(isDev ? "ring" : "hello", 2, 2, showPicker, `${g.title} 날짜 관리`,
         h("div", { className:"al-sec", style:"overflow-x:hidden;min-width:0;" },
+          linkedBox,
           h("div", { className:"sw-card" },
-            h("div", { className:"sw-field" }, h("label", {}, "이름 또는 호칭"), nIn),
+            h("div", { className:"sw-field" }, h("label", {}, linked.length ? "새 날짜 추가" : "이름 또는 호칭"), nIn),
             alarmPicker,
             h("div", { className:"sw-field" }, h("label", {}, g.dLabel), swDatePicker(mainD, sync)),
             extraD ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), swDatePicker(extraD, sync)) : null,
@@ -1273,12 +1306,12 @@ function setupWizard() {
     const existing = S.events || [];
     const list = h("div", { className:"menu-list" },
       GROUPS.map(g => {
-        const has = existing.some(x => x.contact_note === g.title || x.name === g.title);
+        const cnt = existing.filter(x => matchGroup(x, g)).length;
         return btn("menu-row", () => openGroup(g),
           swBadge(g.bg, g.stroke, g.icon),
           h("span", { className:"m-txt" },
             h("span", { className:"m-title" }, g.title),
-            h("span", { className:"m-sub" }, has ? "이미 등록된 항목이 있어요" : g.sub)),
+            h("span", { className:"m-sub" }, cnt ? `${cnt}건 등록됨 (눌러서 변경/추가)` : g.sub)),
           h("span", { className:"m-go" }, "›"));
       }),
       btn("menu-row", () => add(),
@@ -1288,9 +1321,9 @@ function setupWizard() {
           h("span", { className:"m-sub" }, "관계 선택 없이 생일이나 기념일 하나만 추가해요")),
         h("span", { className:"m-go" }, "›"))
     );
-    page("hello", 1, 2, null, "누구부터 챙겨 둘까요?",
+    page("hello", 1, 2, null, "누구 날짜를 관리할까요?",
       h("div", { className:"al-sec" },
-        h("p", { className:"next-hint", style:"margin:0 0 10px" }, "원하는 관계만 눌러서 하나씩 채워도 돼요."),
+        h("p", { className:"next-hint", style:"margin:0 0 10px" }, "언제든 관계별로 추가하고 날짜와 알림을 바꿀 수 있어요."),
         list));
   };
 
