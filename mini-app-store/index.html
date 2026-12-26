@@ -64,6 +64,14 @@ svg { display:block; }
 .menu-row.hot .m-title { color:#c5221f; }
 .menu-row.on { border-color:#ff5a36; background:#fff6f3; }
 .menu-row.on .m-go { color:#ff5a36; opacity:1; font-size:12.5px; font-weight:700; }
+.sw-badge { flex:none; width:44px; height:44px; border-radius:14px; display:grid; place-items:center; }
+.sw-badge svg { width:22px; height:22px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+.sw-card { padding:18px 16px; border:1.5px solid rgba(47,43,120,.08); border-radius:20px; background:#fff; box-shadow:0 6px 20px rgba(47,43,120,.05); display:flex; flex-direction:column; gap:14px; }
+.sw-field { display:flex; flex-direction:column; gap:6px; }
+.sw-field label { font-size:12.5px; font-weight:700; color:var(--ink); opacity:.72; padding-left:2px; }
+.sw-field input { width:100%; height:48px; padding:0 14px; border:1.5px solid rgba(47,43,120,.12); border-radius:14px; background:#fbfaf8; color:var(--ink); font:600 15px/1 var(--body); box-sizing:border-box; transition:border-color .15s ease,box-shadow .15s ease,background .15s ease; }
+.sw-field input:focus { outline:none; background:#fff; border-color:#ff5a36; box-shadow:0 0 0 3px rgba(255,90,54,.14); }
+.sw-field input::placeholder { color:rgba(47,43,120,.36); font-weight:500; }
 .acts { width:100%; max-width:400px; margin-top:22px; display:grid; gap:10px; }
 .pair { display:flex; gap:10px; }
 .go { flex:1; min-height:60px; border-radius:20px; background:var(--btn); color:var(--btn-fg); font-weight:800; font-size:18px; padding:0 18px; transition:transform .12s; }
@@ -872,9 +880,8 @@ function stage(e) {
   const named = b => { b.setAttribute("aria-label", "다른 선택"); return b; };
   let acts;
   if (!e) acts = [
-    h("div", { className:"pair" }, btn("go", () => setupWizard(), "소중한 사람 첫 세팅")),
-    btn("link", () => add(), "하나만 직접 추가하기"),
-    btn("link", () => importCalendar(), "캘린더에서 개인 일정만 가져오기")
+    h("div", { className:"pair" }, btn("go", () => setupWizard(), "하나 맡겨 보기")),
+    btn("link", () => importCalendar(), "캘린더 불러오기")
   ];
   else if (e.status !== "open") {
     const nx = S.events.find(x => x !== e && x.status === "open");
@@ -984,20 +991,28 @@ function openSeasonalDays() {
   };
   drawSeason();
 }
+function swBadge(bg, stroke, pathD) {
+  const wrap = h("span", { className:"sw-badge" });
+  wrap.style.background = bg;
+  const svg = line(pathD);
+  svg.setAttribute("stroke", stroke);
+  wrap.appendChild(svg);
+  return wrap;
+}
 function setupWizard() {
   const GROUPS = [
-    { key:"spouse", ic:"💑", title:"배우자 또는 연인", sub:"생일과 결혼한 날, 사귄 날", namePh:"예: 와이프, 남친 이름", rel:"partner", dLabel:"생일", eLabel:"결혼한 날 또는 사귄 날 (선택)", eName:"결혼기념일" },
-    { key:"mom", ic:"👩", title:"엄마", sub:"생신 (환갑, 칠순 자동 감지)", namePh:"예: 엄마", rel:"parent", dLabel:"생신", eLabel:"", eName:"" },
-    { key:"dad", ic:"👨", title:"아빠", sub:"생신 (환갑, 칠순 자동 감지)", namePh:"예: 아빠", rel:"parent", dLabel:"생신", eLabel:"", eName:"" },
-    { key:"kid", ic:"👶", title:"아이 또는 조카", sub:"생일 (백일, 첫돌 자동 감지)", namePh:"예: 우리 아기 이름", rel:"kid", dLabel:"생일", eLabel:"", eName:"" }
+    { key:"spouse", bg:"#ffe3ec", stroke:"#d9386a", icon:"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8Z", title:"배우자 또는 연인", sub:"생일과 결혼한 날, 사귄 날", namePh:"예: 와이프, 남친 이름", rel:"partner", dLabel:"생일", eLabel:"결혼한 날 또는 사귄 날 (선택)", eName:"결혼기념일" },
+    { key:"mom", bg:"#ffeedb", stroke:"#c45d1a", icon:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", title:"엄마", sub:"생신 (환갑, 칠순 자동 감지)", namePh:"예: 엄마", rel:"parent", dLabel:"생신", eLabel:"", eName:"" },
+    { key:"dad", bg:"#e3f0ff", stroke:"#2b5da8", icon:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", title:"아빠", sub:"생신 (환갑, 칠순 자동 감지)", namePh:"예: 아빠", rel:"parent", dLabel:"생신", eLabel:"", eName:"" },
+    { key:"kid", bg:"#e1f7ea", stroke:"#1f804f", icon:"M12 2a5 5 0 0 1 5 5v1a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5ZM5 21a7 7 0 0 1 14 0", title:"아이 또는 조카", sub:"생일 (백일, 첫돌 자동 감지)", namePh:"예: 우리 아기 이름", rel:"kid", dLabel:"생일", eLabel:"", eName:"" }
   ];
 
   const openGroup = g => {
     let nm = (g.key === "mom" || g.key === "dad") ? g.title : "";
     let dt = "", ex = "";
-    const nIn = h("input", { className:"gift-search", type:"text", value:nm, placeholder:g.namePh, style:"margin-top:6px" });
-    const dIn = h("input", { type:"date", style:"width:100%;height:44px;padding:0 12px;border:1.5px solid rgba(47,43,120,.14);border-radius:12px;background:#fff;color:var(--ink);font:600 15px/1 var(--body);margin-top:6px" });
-    const eIn = g.eLabel ? h("input", { type:"date", style:"width:100%;height:44px;padding:0 12px;border:1.5px solid rgba(47,43,120,.14);border-radius:12px;background:#fff;color:var(--ink);font:600 15px/1 var(--body);margin-top:6px" }) : null;
+    const nIn = h("input", { type:"text", value:nm, placeholder:g.namePh });
+    const dIn = h("input", { type:"date" });
+    const eIn = g.eLabel ? h("input", { type:"date" }) : null;
 
     const ok = btn("go", async () => {
       const baseName = (nm || "").trim();
@@ -1045,11 +1060,10 @@ function setupWizard() {
 
     page("hello", 2, 2, showPicker, `${g.title} 날짜만 입력해 볼까요?`,
       h("div", { className:"al-sec" },
-        h("p", { className:"al-sec-title" }, "이름 또는 호칭"),
-        nIn,
-        h("p", { className:"al-sec-title", style:"margin-top:14px" }, g.dLabel),
-        dIn,
-        eIn ? h("div", {}, h("p", { className:"al-sec-title", style:"margin-top:14px" }, g.eLabel), eIn) : null),
+        h("div", { className:"sw-card" },
+          h("div", { className:"sw-field" }, h("label", {}, "이름 또는 호칭"), nIn),
+          h("div", { className:"sw-field" }, h("label", {}, g.dLabel), dIn),
+          eIn ? h("div", { className:"sw-field" }, h("label", {}, g.eLabel), eIn) : null)),
       foot(ok));
   };
 
@@ -1058,9 +1072,19 @@ function setupWizard() {
     const list = h("div", { className:"menu-list" },
       GROUPS.map(g => {
         const has = existing.some(x => x.contact_note === g.title || x.name === g.title);
-        return menuRow(g.ic, g.title, has ? "이미 등록된 항목이 있어요" : g.sub, () => openGroup(g));
+        return btn("menu-row", () => openGroup(g),
+          swBadge(g.bg, g.stroke, g.icon),
+          h("span", { className:"m-txt" },
+            h("span", { className:"m-title" }, g.title),
+            h("span", { className:"m-sub" }, has ? "이미 등록된 항목이 있어요" : g.sub)),
+          h("span", { className:"m-go" }, "›"));
       }),
-      menuRow("➕", "단순 등록", "관계 선택 없이 생일이나 기념일 하나만 바로 추가해요", () => add())
+      btn("menu-row", () => add(),
+        swBadge("#f2f0fa", "#2f2b78", "M12 5v14M5 12h14"),
+        h("span", { className:"m-txt" },
+          h("span", { className:"m-title" }, "단순 등록"),
+          h("span", { className:"m-sub" }, "관계 선택 없이 생일이나 기념일 하나만 추가해요")),
+        h("span", { className:"m-go" }, "›"))
     );
     page("hello", 1, 2, null, "누구부터 챙겨 둘까요?",
       h("div", { className:"al-sec" },
