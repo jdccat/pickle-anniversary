@@ -1140,7 +1140,7 @@ function setupWizard() {
   const GROUPS = [
     { key:"spouse", bg:"#ffe3ec", stroke:"#d9386a", icon:"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8Z", title:"부부", sub:"배우자 생일과 결혼기념일", namePh:"예: 와이프, 남편 이름", rel:"partner", dLabel:"배우자 생일", eLabel:"결혼기념일 (선택)", eName:"결혼기념일" },
     { key:"couple", bg:"#fff0f5", stroke:"#e11d74", icon:"M12 21s-6.7-4.3-9-8.6C1.4 9.2 3.1 5.5 6.8 5.1c2-.2 3.6.8 5.2 2.6 1.6-1.8 3.2-2.8 5.2-2.6 3.7.4 5.4 4.1 3.8 7.3-2.3 4.3-9 8.6-9 8.6Z", title:"연인", sub:"연인 생일과 사귄 날", namePh:"예: 남친, 여친 이름", rel:"partner", dLabel:"연인 생일", eLabel:"사귄 날 (선택)", eName:"사귄 날" },
-    { key:"parents", bg:"#ffeedb", stroke:"#c45d1a", icon:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", title:"부모님", sub:"엄마, 아빠 생신(양력/음력)과 부모님 결혼기념일", namePh:"부모님", rel:"parent", dLabel:"", eLabel:"", eName:"", isParents:true },
+    { key:"parents", bg:"#ffeedb", stroke:"#c45d1a", icon:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0", title:"부모님", sub:"엄마, 아빠 생신과 부모님 결혼기념일", namePh:"부모님", rel:"parent", dLabel:"", eLabel:"", eName:"", isParents:true },
     { key:"kid", bg:"#e1f7ea", stroke:"#1f804f", icon:"M12 2a5 5 0 0 1 5 5v1a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5ZM5 21a7 7 0 0 1 14 0", title:"아이 또는 조카", sub:"생일 (백일, 첫돌 자동 감지)", namePh:"예: 우리 아기 이름", rel:"kid", dLabel:"생일", eLabel:"", eName:"" }
   ];
 
@@ -1159,9 +1159,9 @@ function setupWizard() {
     let customDayLabel = "중요한 날";
     let selStyle = defA.nag_style || (g.key === "spouse" ? "devil" : "gentle");
     const selCh = new Set(defA.channels || ["push", "calendar"]);
-    const mainD = { year:"", month:"", day:"", calendar: g.isParents ? "lunar" : "solar" };
+    const mainD = { year:"", month:"", day:"", calendar:"solar" };
     const extraD = g.eLabel ? { year:"", month:"", day:"", calendar:"solar" } : null;
-    const dadD = g.isParents ? { year:"", month:"", day:"", calendar:"lunar" } : null;
+    const dadD = g.isParents ? { year:"", month:"", day:"", calendar:"solar" } : null;
     const pWedD = g.isParents ? { year:"", month:"", day:"", calendar:"solar" } : null;
     const customs = [];
 
@@ -1290,8 +1290,8 @@ function setupWizard() {
       }, "+ 기념할 날 직접 추가");
 
       const bodyFields = g.isParents ? [
-        h("div", { className:"sw-field" }, h("label", {}, "엄마 생신 (음력 기본, 양력 변경 가능)"), swDatePicker(mainD, sync)),
-        h("div", { className:"sw-field" }, h("label", {}, "아빠 생신 (음력 기본, 양력 변경 가능)"), swDatePicker(dadD, sync)),
+        h("div", { className:"sw-field" }, h("label", {}, "엄마 생신"), swDatePicker(mainD, sync)),
+        h("div", { className:"sw-field" }, h("label", {}, "아빠 생신"), swDatePicker(dadD, sync)),
         h("div", { className:"sw-field" }, h("label", {}, "부모님 결혼기념일 (선택)"), swDatePicker(pWedD, sync))
       ] : g.isCustom ? [
         h("div", { className:"sw-field" }, h("label", {}, "관계 또는 이름"), nIn),
